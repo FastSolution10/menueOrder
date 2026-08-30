@@ -1,0 +1,97 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="page-header" style="margin-bottom:16px;">
+        <div>
+          <h1 style="font-size:20px;">{{ isEditMode() ? 'Edit Item' : 'Add Item' }}</h1>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="field">
+          <span class="error">{{ error() }}</span>
+        </div>
+      }
+
+      <div class="field">
+        <label for="itemName">Name</label>
+        <input id="itemName" class="input" formControlName="name"
+          [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+      </div>
+
+      <div class="field">
+        <label for="itemDescription">Description <span class="hint">(optional)</span></label>
+        <textarea id="itemDescription" class="input" rows="2" formControlName="description"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="itemPhoto">Photo <span class="hint">(optional)</span></label>
+        <input id="itemPhoto" type="file" accept="image/*" (change)="onPhotoSelected($event)" />
+        @if (form.controls.photoUrl.value) {
+          <img [src]="form.controls.photoUrl.value" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:8px;margin-top:8px;" />
+        }
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="itemPrice">Price</label>
+          <input id="itemPrice" class="input" type="number" step="0.01" formControlName="price"
+            [class.is-invalid]="form.controls.price.invalid && form.controls.price.touched" />
+        </div>
+        <div class="field">
+          <label for="itemCategory">Category</label>
+          <select id="itemCategory" class="input" formControlName="categoryId"
+            [class.is-invalid]="form.controls.categoryId.invalid && form.controls.categoryId.touched">
+            <option value="" disabled>Select a category</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (isEditMode()) {
+        <div class="field">
+          <label for="itemAvailability">Availability</label>
+          <select id="itemAvailability" class="input" formControlName="availability">
+            <option value="Available">Available</option>
+            <option value="Unavailable">Unavailable</option>
+            <option value="TemporarilyUnavailable">Temporarily Unavailable</option>
+          </select>
+        </div>
+      }
+
+      <div class="field">
+        <label>Modifier Groups <span class="hint">(optional)</span></label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          @for (group of modifierGroups(); track group.id) {
+            <button type="button" class="btn btn-sm"
+              [class.btn-primary]="selectedGroupIds().includes(group.id)"
+              [class.btn-secondary]="!selectedGroupIds().includes(group.id)"
+              (click)="toggleGroup(group.id)">
+              {{ group.name }}
+            </button>
+          }
+          @if (modifierGroups().length === 0) {
+            <span class="hint">No modifier groups yet for this branch.</span>
+          }
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="openNewGroupDialog()">+ New Modifier Group</button>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+@if (showGroupDialog()) {
+  <app-modifier-group-editor-dialog
+    [branchId]="branchId()"
+    (closed)="closeGroupDialog()"
+    (saved)="onGroupSaved($event)" />
+}

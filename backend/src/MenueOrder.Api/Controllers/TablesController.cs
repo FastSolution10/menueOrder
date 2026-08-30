@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MenueOrder.Api.Controllers;
 
-/// <summary>Table & QR management for a branch — Owner/Admin only.</summary>
+/// <summary>Table &amp; QR management for a branch — Owner/Admin only.</summary>
 [ApiController]
 [Route("api/v1/branches/{branchId:guid}/tables")]
 [Authorize(Policy = "OwnerOrAdmin")]

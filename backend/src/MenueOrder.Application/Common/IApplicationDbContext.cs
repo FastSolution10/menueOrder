@@ -11,6 +11,10 @@ public interface IApplicationDbContext
     DbSet<StaffAssignment> StaffAssignments { get; }
     DbSet<Station> Stations { get; }
     DbSet<Table> Tables { get; }
+    DbSet<MenuCategory> MenuCategories { get; }
+    DbSet<MenuItem> MenuItems { get; }
+    DbSet<ModifierGroup> ModifierGroups { get; }
+    DbSet<Modifier> Modifiers { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

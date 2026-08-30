@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BranchApiService } from '../../../core/services/branch-api.service';
+import { MenuManagement } from '../../menu/menu-management/menu-management';
 import { StaffList } from '../../staff/staff-list/staff-list';
 import { TableList } from '../../tables/table-list/table-list';
 
@@ -9,7 +10,7 @@ type BranchTab = 'settings' | 'tables' | 'menu' | 'stations' | 'users' | 'coupon
 
 @Component({
   selector: 'app-branch-detail',
-  imports: [ReactiveFormsModule, StaffList, TableList],
+  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement],
   templateUrl: './branch-detail.html',
   styleUrl: './branch-detail.scss',
 })

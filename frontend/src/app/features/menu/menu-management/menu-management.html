@@ -1,0 +1,143 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h2 style="font-size:18px;">Menu</h2>
+      <p>Categories, items, and modifiers for this branch.</p>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="openGroupsListDialog()">
+      <span class="icon"><iconify-icon icon="lucide:list-plus"></iconify-icon></span>
+      <span>Modifier Groups</span>
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ error() }}</p>
+    </div>
+  } @else {
+    <div class="menu-layout">
+      <div class="card menu-categories">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong>Categories</strong>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="startAddCategory()">+ Add</button>
+        </div>
+
+        @if (addingCategory()) {
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input class="input" placeholder="Category name" [value]="newCategoryName()"
+              (input)="newCategoryName.set($any($event.target).value)" (keyup.enter)="saveNewCategory()" />
+            <button type="button" class="btn btn-primary btn-sm" (click)="saveNewCategory()">Save</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="cancelAddCategory()">✕</button>
+          </div>
+        }
+
+        @if (loadingCategories()) {
+          <div class="skeleton" style="width:100%;height:36px;margin-bottom:8px;"></div>
+          <div class="skeleton" style="width:100%;height:36px;"></div>
+        } @else if (sortedCategories().length === 0) {
+          <p class="hint">No categories yet.</p>
+        } @else {
+          @for (category of sortedCategories(); track category.id) {
+            <div class="category-row" [class.is-active]="selectedCategoryId() === category.id" (click)="selectCategory(category)">
+              @if (editingCategoryId() === category.id) {
+                <input class="input" style="padding:6px 10px;" [value]="editingCategoryName()"
+                  (click)="$event.stopPropagation()"
+                  (input)="editingCategoryName.set($any($event.target).value)"
+                  (keyup.enter)="saveRenameCategory(category)" />
+                <button type="button" class="btn btn-ghost btn-sm" (click)="$event.stopPropagation(); saveRenameCategory(category)">Save</button>
+              } @else {
+                <div class="category-name">
+                  <span>{{ category.name }}</span>
+                  <span class="hint">{{ category.itemCount }} item(s)</span>
+                </div>
+                <div class="category-actions" (click)="$event.stopPropagation()">
+                  <button type="button" class="btn btn-ghost btn-sm" title="Move up" (click)="moveCategory(category, -1)">↑</button>
+                  <button type="button" class="btn btn-ghost btn-sm" title="Move down" (click)="moveCategory(category, 1)">↓</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="startRenameCategory(category)">Edit</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="deleteCategory(category)">Delete</button>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <div class="card menu-items">
+        <div class="page-header" style="margin-bottom:12px;">
+          <strong>{{ selectedCategory()?.name ?? 'Items' }}</strong>
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="!selectedCategoryId()" (click)="openAddItem()">+ Add Item</button>
+        </div>
+
+        @if (!selectedCategoryId()) {
+          <p class="hint">Select or create a category to manage its items.</p>
+        } @else if (loadingItems()) {
+          <div class="skeleton" style="width:100%;height:60px;margin-bottom:8px;"></div>
+        } @else if (items().length === 0) {
+          <p class="hint">No items in this category yet.</p>
+        } @else {
+          <table class="table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Availability</th>
+                <th>Modifiers</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr>
+                  <td>
+                    @if (item.photoUrl) {
+                      <img [src]="item.photoUrl" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:6px;" />
+                    }
+                  </td>
+                  <td><strong>{{ item.name }}</strong></td>
+                  <td>{{ item.price | number: '1.2-2' }}</td>
+                  <td>
+                    <span class="badge"
+                      [class.badge-success]="item.availability === 'Available'"
+                      [class.badge-danger]="item.availability !== 'Available'">
+                      {{ item.availability === 'TemporarilyUnavailable' ? 'Temp. Unavailable' : item.availability }}
+                    </span>
+                  </td>
+                  <td>{{ item.modifierGroupIds.length }}</td>
+                  <td style="text-align:right; white-space:nowrap;">
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="openEditItem(item)">Edit</button>
+                    <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningId() === item.id" (click)="toggleAvailability(item)">
+                      {{ item.availability === 'TemporarilyUnavailable' ? 'Mark Available' : 'Mark 86\'d' }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningId() === item.id" (click)="deleteItem(item)">Delete</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  }
+
+  @if (showItemDialog()) {
+    <app-item-editor-dialog
+      [branchId]="branchId()"
+      [categories]="sortedCategories()"
+      [modifierGroups]="modifierGroups()"
+      [defaultCategoryId]="selectedCategoryId()"
+      [editingItem]="editingItem()"
+      (closed)="closeItemDialog()"
+      (saved)="onItemSaved()"
+      (modifierGroupCreated)="onModifierGroupCreatedFromItemDialog($event)" />
+  }
+
+  @if (showGroupsListDialog()) {
+    <app-modifier-groups-list-dialog
+      [branchId]="branchId()"
+      [groups]="modifierGroups()"
+      (closed)="closeGroupsListDialog()"
+      (groupSaved)="onGroupSavedFromListDialog($event)" />
+  }
+</div>

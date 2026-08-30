@@ -18,6 +18,10 @@ public class AppDbContext : DbContext, IApplicationDbContext
     public DbSet<StaffAssignment> StaffAssignments => Set<StaffAssignment>();
     public DbSet<Station> Stations => Set<Station>();
     public DbSet<Table> Tables => Set<Table>();
+    public DbSet<MenuCategory> MenuCategories => Set<MenuCategory>();
+    public DbSet<MenuItem> MenuItems => Set<MenuItem>();
+    public DbSet<ModifierGroup> ModifierGroups => Set<ModifierGroup>();
+    public DbSet<Modifier> Modifiers => Set<Modifier>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,0 +1,63 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="page-header" style="margin-bottom:16px;">
+        <div>
+          <h1 style="font-size:20px;">{{ isEditMode() ? 'Edit Modifier Group' : 'New Modifier Group' }}</h1>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="field">
+          <span class="error">{{ error() }}</span>
+        </div>
+      }
+
+      <div class="field">
+        <label for="groupName">Group Name</label>
+        <input id="groupName" class="input" formControlName="name" placeholder="e.g. Size, Extras"
+          [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="selectionType">Selection Type</label>
+          <select id="selectionType" class="input" formControlName="selectionType">
+            <option value="RequiredSingle">Required — Single choice</option>
+            <option value="RequiredMulti">Required — Multiple choice</option>
+            <option value="Optional">Optional</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="maxQuantity">Max Quantity</label>
+          <input id="maxQuantity" class="input" type="number" min="1" formControlName="maxQuantity" />
+          <span class="hint">Only relevant for Optional / multi-select groups.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Modifiers</label>
+        @for (row of rows(); track $index) {
+          <div style="display:grid; grid-template-columns:1fr 140px auto auto; gap:8px; align-items:center; margin-bottom:6px;">
+            <input class="input" placeholder="Name" [value]="row.name" (input)="updateRow($index, { name: $any($event.target).value })" />
+            <input class="input" type="number" step="0.01" placeholder="Price adj." [value]="row.priceAdjustment"
+              (input)="updateRow($index, { priceAdjustment: +$any($event.target).value })" />
+            <label style="display:flex; align-items:center; gap:6px; font-weight:400; font-size:13px; white-space:nowrap;">
+              <input type="checkbox" [checked]="row.isAvailable" (change)="updateRow($index, { isAvailable: $any($event.target).checked })" />
+              Available
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="removeRow($index)">Remove</button>
+          </div>
+        }
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" (click)="addRow()">+ Add Modifier</button>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
