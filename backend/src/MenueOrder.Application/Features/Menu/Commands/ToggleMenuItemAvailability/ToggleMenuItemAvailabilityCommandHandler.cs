@@ -14,12 +14,14 @@ public class ToggleMenuItemAvailabilityCommandHandler : IRequestHandler<ToggleMe
     private readonly IRepository<MenuItem> _itemRepository;
     private readonly ICurrentUser _currentUser;
     private readonly IMapper _mapper;
+    private readonly IRealtimeNotifier _notifier;
 
-    public ToggleMenuItemAvailabilityCommandHandler(IRepository<MenuItem> itemRepository, ICurrentUser currentUser, IMapper mapper)
+    public ToggleMenuItemAvailabilityCommandHandler(IRepository<MenuItem> itemRepository, ICurrentUser currentUser, IMapper mapper, IRealtimeNotifier notifier)
     {
         _itemRepository = itemRepository;
         _currentUser = currentUser;
         _mapper = mapper;
+        _notifier = notifier;
     }
 
     public async Task<MenuItemDto> Handle(ToggleMenuItemAvailabilityCommand request, CancellationToken cancellationToken)
@@ -41,6 +43,8 @@ public class ToggleMenuItemAvailabilityCommandHandler : IRequestHandler<ToggleMe
 
         _itemRepository.Update(item);
         await _itemRepository.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyBranchAsync(item.BranchId, "ItemAvailabilityChanged", new { item.Id, Availability = item.Availability.ToString() }, cancellationToken);
 
         return _mapper.Map<MenuItemDto>(item);
     }

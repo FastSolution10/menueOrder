@@ -1,5 +1,6 @@
 import { Component, OnDestroy, computed, effect, inject, input, signal } from '@angular/core';
 import { ApprovalApiService } from '../../../core/services/approval-api.service';
+import { RealtimeService } from '../../../core/services/realtime.service';
 import { ApprovalQueueItem, REJECTION_REASONS } from '../../../core/models/approval.model';
 
 const POLL_INTERVAL_MS = 10000;
@@ -18,7 +19,9 @@ interface TableGroup {
 })
 export class ApprovalQueue implements OnDestroy {
   private readonly approvalApi = inject(ApprovalApiService);
+  private readonly realtime = inject(RealtimeService);
   private pollHandle: ReturnType<typeof setInterval> | null = null;
+  private readonly onOrderSubmitted = () => this.load(this.branchId(), true);
 
   readonly branchId = input.required<string>();
 
@@ -60,11 +63,15 @@ export class ApprovalQueue implements OnDestroy {
       this.load(branchId);
       this.stopPolling();
       this.pollHandle = setInterval(() => this.load(branchId, true), POLL_INTERVAL_MS);
+      this.realtime.joinBranch(branchId);
     });
+
+    this.realtime.on('OrderSubmitted', this.onOrderSubmitted);
   }
 
   ngOnDestroy(): void {
     this.stopPolling();
+    this.realtime.off('OrderSubmitted', this.onOrderSubmitted);
   }
 
   private stopPolling(): void {

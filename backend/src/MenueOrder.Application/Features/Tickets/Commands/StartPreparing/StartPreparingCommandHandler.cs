@@ -12,11 +12,13 @@ public class StartPreparingCommandHandler : IRequestHandler<StartPreparingComman
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUser _currentUser;
+    private readonly IRealtimeNotifier _notifier;
 
-    public StartPreparingCommandHandler(IApplicationDbContext context, ICurrentUser currentUser)
+    public StartPreparingCommandHandler(IApplicationDbContext context, ICurrentUser currentUser, IRealtimeNotifier notifier)
     {
         _context = context;
         _currentUser = currentUser;
+        _notifier = notifier;
     }
 
     public async Task<TicketDto> Handle(StartPreparingCommand request, CancellationToken cancellationToken)
@@ -56,6 +58,8 @@ public class StartPreparingCommandHandler : IRequestHandler<StartPreparingComman
         });
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyTableAsync(ticket.TableId, "TicketPreparing", new { ticket.Id }, cancellationToken);
 
         return TicketResultMapper.ToTicketDto(ticket);
     }

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { TicketApiService } from '../../../core/services/ticket-api.service';
+import { RealtimeService } from '../../../core/services/realtime.service';
 import { Ticket } from '../../../core/models/ticket.model';
 
 const POLL_INTERVAL_MS = 8000;
@@ -14,7 +15,14 @@ const POLL_INTERVAL_MS = 8000;
 export class KitchenBoard implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly ticketApi = inject(TicketApiService);
+  private readonly realtime = inject(RealtimeService);
   private pollHandle: ReturnType<typeof setInterval> | null = null;
+  private readonly onLiveUpdate = () => {
+    const stationId = this.selectedStationId();
+    if (stationId) {
+      this.load(stationId, true);
+    }
+  };
 
   readonly stations = computed(() => {
     const user = this.auth.currentUser();
@@ -51,11 +59,19 @@ export class KitchenBoard implements OnDestroy {
       }
       this.load(stationId);
       this.pollHandle = setInterval(() => this.load(stationId, true), POLL_INTERVAL_MS);
+      this.realtime.joinStation(stationId);
     });
+
+    this.realtime.on('TicketCreated', this.onLiveUpdate);
+    this.realtime.on('TicketReady', this.onLiveUpdate);
+    this.realtime.on('TicketPreparing', this.onLiveUpdate);
   }
 
   ngOnDestroy(): void {
     this.stopPolling();
+    this.realtime.off('TicketCreated', this.onLiveUpdate);
+    this.realtime.off('TicketReady', this.onLiveUpdate);
+    this.realtime.off('TicketPreparing', this.onLiveUpdate);
   }
 
   private stopPolling(): void {

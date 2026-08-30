@@ -12,11 +12,13 @@ public class RejectOrderItemCommandHandler : IRequestHandler<RejectOrderItemComm
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUser _currentUser;
+    private readonly IRealtimeNotifier _notifier;
 
-    public RejectOrderItemCommandHandler(IApplicationDbContext context, ICurrentUser currentUser)
+    public RejectOrderItemCommandHandler(IApplicationDbContext context, ICurrentUser currentUser, IRealtimeNotifier notifier)
     {
         _context = context;
         _currentUser = currentUser;
+        _notifier = notifier;
     }
 
     public async Task<OrderItemDto> Handle(RejectOrderItemCommand request, CancellationToken cancellationToken)
@@ -37,6 +39,8 @@ public class RejectOrderItemCommandHandler : IRequestHandler<RejectOrderItemComm
 
         OrderApprovalHelper.Reject(_context, item, request.Reason, _currentUser.UserId);
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyTableAsync(item.Order.TableSession.TableId, "ItemRejected", new { OrderItemId = item.Id, request.Reason }, cancellationToken);
 
         return OrderResultMapper.ToOrderItemDto(item);
     }

@@ -12,11 +12,13 @@ public class GenerateCheckCommandHandler : IRequestHandler<GenerateCheckCommand,
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUser _currentUser;
+    private readonly IRealtimeNotifier _notifier;
 
-    public GenerateCheckCommandHandler(IApplicationDbContext context, ICurrentUser currentUser)
+    public GenerateCheckCommandHandler(IApplicationDbContext context, ICurrentUser currentUser, IRealtimeNotifier notifier)
     {
         _context = context;
         _currentUser = currentUser;
+        _notifier = notifier;
     }
 
     public async Task<TableAccountDto> Handle(GenerateCheckCommand request, CancellationToken cancellationToken)
@@ -102,6 +104,8 @@ public class GenerateCheckCommandHandler : IRequestHandler<GenerateCheckCommand,
         });
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyTableAsync(tableSession.TableId, "CheckGenerated", new { CheckId = check.Id, account.GrandTotal }, cancellationToken);
 
         account.IsGenerated = true;
         account.CheckId = check.Id;

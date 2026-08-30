@@ -4,9 +4,15 @@
     <span class="hint">{{ menu()?.branchName }}</span>
   </div>
 
+  @if (billRequested()) {
+    <div class="card" style="margin: 0 var(--space-standard) var(--space-standard); background: var(--color-surface-inset);">
+      The check has been requested — ordering is closed for this table. See the Check tab.
+    </div>
+  }
+
   <div class="tabs" style="margin: 0 var(--space-standard) var(--space-standard);">
-    <button type="button" class="tab" [class.is-active]="tab() === 'menu'" (click)="setTab('menu')">Menu</button>
-    <button type="button" class="tab" [class.is-active]="tab() === 'cart'" (click)="setTab('cart')">
+    <button type="button" class="tab" [class.is-active]="tab() === 'menu'" [disabled]="billRequested()" (click)="setTab('menu')">Menu</button>
+    <button type="button" class="tab" [class.is-active]="tab() === 'cart'" [disabled]="billRequested()" (click)="setTab('cart')">
       Cart @if (cartCount() > 0) { ({{ cartCount() }}) }
     </button>
     <button type="button" class="tab" [class.is-active]="tab() === 'orders'" (click)="setTab('orders')">My Orders</button>

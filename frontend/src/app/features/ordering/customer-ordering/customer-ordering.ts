@@ -1,10 +1,11 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, OnDestroy, computed, effect, inject, input, signal } from '@angular/core';
 import { BranchMenu, BranchMenuItem, CartLine, Order } from '../../../core/models/order.model';
 import { MyCheck } from '../../../core/models/table-account.model';
 import { Payment, PaymentMethod } from '../../../core/models/payment.model';
 import { OrderApiService } from '../../../core/services/order-api.service';
 import { PaymentApiService } from '../../../core/services/payment-api.service';
+import { RealtimeService } from '../../../core/services/realtime.service';
 import { TableAccountApiService } from '../../../core/services/table-account-api.service';
 import { ItemDetailDialog } from '../item-detail-dialog/item-detail-dialog';
 
@@ -16,14 +17,34 @@ type OrderingTab = 'menu' | 'cart' | 'orders' | 'check';
   templateUrl: './customer-ordering.html',
   styleUrl: './customer-ordering.scss',
 })
-export class CustomerOrdering {
+export class CustomerOrdering implements OnDestroy {
   private readonly orderApi = inject(OrderApiService);
   private readonly tableAccountApi = inject(TableAccountApiService);
   private readonly paymentApi = inject(PaymentApiService);
+  private readonly realtime = inject(RealtimeService);
 
   readonly branchId = input.required<string>();
+  readonly tableId = input.required<string>();
   readonly customerSessionToken = input.required<string>();
   readonly tableNumber = input.required<number>();
+
+  readonly billRequested = signal(false);
+
+  private readonly onItemStatusChanged = () => {
+    if (this.tab() === 'orders') {
+      this.loadOrders();
+    }
+  };
+  private readonly onMenuChanged = () => {
+    if (this.tab() === 'menu') {
+      this.orderApi.getPublicMenu(this.branchId()).subscribe({ next: (menu) => this.menu.set(menu) });
+    }
+  };
+  private readonly onCheckGenerated = () => {
+    this.billRequested.set(true);
+    this.tab.set('check');
+    this.loadCheck();
+  };
 
   readonly tab = signal<OrderingTab>('menu');
   readonly menu = signal<BranchMenu | null>(null);
@@ -56,7 +77,28 @@ export class CustomerOrdering {
         },
         error: () => this.loadingMenu.set(false),
       });
+      this.realtime.joinBranch(branchId);
     });
+
+    effect(() => {
+      this.realtime.joinTable(this.tableId());
+    });
+
+    this.realtime.on('ItemApproved', this.onItemStatusChanged);
+    this.realtime.on('ItemRejected', this.onItemStatusChanged);
+    this.realtime.on('TicketPreparing', this.onItemStatusChanged);
+    this.realtime.on('TicketReady', this.onItemStatusChanged);
+    this.realtime.on('ItemAvailabilityChanged', this.onMenuChanged);
+    this.realtime.on('CheckGenerated', this.onCheckGenerated);
+  }
+
+  ngOnDestroy(): void {
+    this.realtime.off('ItemApproved', this.onItemStatusChanged);
+    this.realtime.off('ItemRejected', this.onItemStatusChanged);
+    this.realtime.off('TicketPreparing', this.onItemStatusChanged);
+    this.realtime.off('TicketReady', this.onItemStatusChanged);
+    this.realtime.off('ItemAvailabilityChanged', this.onMenuChanged);
+    this.realtime.off('CheckGenerated', this.onCheckGenerated);
   }
 
   setTab(tab: OrderingTab): void {

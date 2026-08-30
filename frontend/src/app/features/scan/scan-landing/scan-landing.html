@@ -20,6 +20,6 @@
       <p class="hint">Ask a member of staff to place a Manual Order for you.</p>
     </div>
   } @else if (phase() === 'success' && result(); as r) {
-    <app-customer-ordering [branchId]="r.branchId" [customerSessionToken]="r.customerSessionToken" [tableNumber]="r.tableNumber" />
+    <app-customer-ordering [branchId]="r.branchId" [tableId]="r.tableId" [customerSessionToken]="r.customerSessionToken" [tableNumber]="r.tableNumber" />
   }
 </div>

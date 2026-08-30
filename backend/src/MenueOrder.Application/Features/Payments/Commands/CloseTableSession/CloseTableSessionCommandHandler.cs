@@ -13,11 +13,13 @@ public class CloseTableSessionCommandHandler : IRequestHandler<CloseTableSession
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUser _currentUser;
+    private readonly IRealtimeNotifier _notifier;
 
-    public CloseTableSessionCommandHandler(IApplicationDbContext context, ICurrentUser currentUser)
+    public CloseTableSessionCommandHandler(IApplicationDbContext context, ICurrentUser currentUser, IRealtimeNotifier notifier)
     {
         _context = context;
         _currentUser = currentUser;
+        _notifier = notifier;
     }
 
     public async Task<ReceiptDto> Handle(CloseTableSessionCommand request, CancellationToken cancellationToken)
@@ -107,6 +109,9 @@ public class CloseTableSessionCommandHandler : IRequestHandler<CloseTableSession
         });
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyBranchAsync(tableSession.BranchId, "TableClosed", new { tableSession.TableId, TableNumber = tableSession.Table.TableNumber }, cancellationToken);
+        await _notifier.NotifyTableAsync(tableSession.TableId, "TableClosed", null, cancellationToken);
 
         return new ReceiptDto
         {

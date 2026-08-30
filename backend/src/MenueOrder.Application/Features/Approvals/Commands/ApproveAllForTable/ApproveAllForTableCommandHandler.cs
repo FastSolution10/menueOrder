@@ -12,11 +12,13 @@ public class ApproveAllForTableCommandHandler : IRequestHandler<ApproveAllForTab
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUser _currentUser;
+    private readonly IRealtimeNotifier _notifier;
 
-    public ApproveAllForTableCommandHandler(IApplicationDbContext context, ICurrentUser currentUser)
+    public ApproveAllForTableCommandHandler(IApplicationDbContext context, ICurrentUser currentUser, IRealtimeNotifier notifier)
     {
         _context = context;
         _currentUser = currentUser;
+        _notifier = notifier;
     }
 
     public async Task<List<OrderItemDto>> Handle(ApproveAllForTableCommand request, CancellationToken cancellationToken)
@@ -51,6 +53,15 @@ public class ApproveAllForTableCommandHandler : IRequestHandler<ApproveAllForTab
         foreach (var item in items.Where(i => i.StationId.HasValue))
         {
             item.Station = stations.GetValueOrDefault(item.StationId!.Value);
+        }
+
+        if (items.Count > 0)
+        {
+            await _notifier.NotifyTableAsync(request.TableId, "ItemApproved", new { Count = items.Count }, cancellationToken);
+        }
+        foreach (var stationId in stationIds)
+        {
+            await _notifier.NotifyStationAsync(stationId, "TicketCreated", null, cancellationToken);
         }
 
         return items.Select(OrderResultMapper.ToOrderItemDto).ToList();

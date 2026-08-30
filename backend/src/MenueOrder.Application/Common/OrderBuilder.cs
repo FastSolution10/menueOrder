@@ -10,10 +10,12 @@ namespace MenueOrder.Application.Common;
 public class OrderBuilder
 {
     private readonly IApplicationDbContext _context;
+    private readonly IRealtimeNotifier _notifier;
 
-    public OrderBuilder(IApplicationDbContext context)
+    public OrderBuilder(IApplicationDbContext context, IRealtimeNotifier notifier)
     {
         _context = context;
+        _notifier = notifier;
     }
 
     public async Task<Order> BuildAsync(
@@ -114,6 +116,8 @@ public class OrderBuilder
         });
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyBranchAsync(customerSession.TableSession.BranchId, "OrderSubmitted", new { order.Id, order.TableSessionId }, cancellationToken);
 
         return order;
     }

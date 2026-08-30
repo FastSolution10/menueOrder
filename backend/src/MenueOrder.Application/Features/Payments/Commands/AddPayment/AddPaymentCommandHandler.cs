@@ -12,11 +12,13 @@ public class AddPaymentCommandHandler : IRequestHandler<AddPaymentCommand, Payme
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUser _currentUser;
+    private readonly IRealtimeNotifier _notifier;
 
-    public AddPaymentCommandHandler(IApplicationDbContext context, ICurrentUser currentUser)
+    public AddPaymentCommandHandler(IApplicationDbContext context, ICurrentUser currentUser, IRealtimeNotifier notifier)
     {
         _context = context;
         _currentUser = currentUser;
+        _notifier = notifier;
     }
 
     public async Task<PaymentSummaryDto> Handle(AddPaymentCommand request, CancellationToken cancellationToken)
@@ -75,6 +77,8 @@ public class AddPaymentCommandHandler : IRequestHandler<AddPaymentCommand, Payme
         });
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyTableAsync(tableSession.TableId, "PaymentRecorded", new { request.Amount, request.Method }, cancellationToken);
 
         var allPayments = await _context.Payments.AsNoTracking()
             .Include(p => p.CustomerSession)

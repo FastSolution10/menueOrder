@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using MenueOrder.Api.Authorization;
+using MenueOrder.Api.Hubs;
 using MenueOrder.Api.Middleware;
 using MenueOrder.Api.Services;
 using MenueOrder.Application;
@@ -32,13 +33,17 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(AngularDevCorsPolicy, policy =>
     {
         policy.WithOrigins("http://localhost:4200")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -88,5 +93,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<MenueOrderHub>("/hubs/menueorder");
 
 app.Run();

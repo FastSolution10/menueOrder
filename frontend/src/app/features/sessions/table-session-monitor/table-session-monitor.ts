@@ -8,6 +8,7 @@ import { RestaurantTable } from '../../../core/models/table.model';
 import { ManualOrderDialog } from '../../ordering/manual-order-dialog/manual-order-dialog';
 import { PaymentCollectionDialog } from '../../payments/payment-collection-dialog/payment-collection-dialog';
 import { TableAccountDialog } from '../../table-account/table-account-dialog/table-account-dialog';
+import { RealtimeService } from '../../../core/services/realtime.service';
 
 const POLL_INTERVAL_MS = 15000;
 
@@ -21,7 +22,9 @@ export class TableSessionMonitor implements OnDestroy {
   private readonly sessionApi = inject(SessionApiService);
   private readonly tableApi = inject(TableApiService);
   private readonly approvalApi = inject(ApprovalApiService);
+  private readonly realtime = inject(RealtimeService);
   private pollHandle: ReturnType<typeof setInterval> | null = null;
+  private readonly onLiveUpdate = () => this.load(this.branchId(), true);
 
   readonly branchId = input.required<string>();
 
@@ -51,11 +54,19 @@ export class TableSessionMonitor implements OnDestroy {
       this.loadAvailableTables(branchId);
       this.stopPolling();
       this.pollHandle = setInterval(() => this.load(branchId, true), POLL_INTERVAL_MS);
+      this.realtime.joinBranch(branchId);
     });
+
+    this.realtime.on('OrderSubmitted', this.onLiveUpdate);
+    this.realtime.on('PaymentRecorded', this.onLiveUpdate);
+    this.realtime.on('TableClosed', this.onLiveUpdate);
   }
 
   ngOnDestroy(): void {
     this.stopPolling();
+    this.realtime.off('OrderSubmitted', this.onLiveUpdate);
+    this.realtime.off('PaymentRecorded', this.onLiveUpdate);
+    this.realtime.off('TableClosed', this.onLiveUpdate);
   }
 
   private stopPolling(): void {

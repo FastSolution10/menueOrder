@@ -12,11 +12,13 @@ public class MarkReadyCommandHandler : IRequestHandler<MarkReadyCommand, TicketD
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUser _currentUser;
+    private readonly IRealtimeNotifier _notifier;
 
-    public MarkReadyCommandHandler(IApplicationDbContext context, ICurrentUser currentUser)
+    public MarkReadyCommandHandler(IApplicationDbContext context, ICurrentUser currentUser, IRealtimeNotifier notifier)
     {
         _context = context;
         _currentUser = currentUser;
+        _notifier = notifier;
     }
 
     public async Task<TicketDto> Handle(MarkReadyCommand request, CancellationToken cancellationToken)
@@ -58,6 +60,9 @@ public class MarkReadyCommandHandler : IRequestHandler<MarkReadyCommand, TicketD
         });
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _notifier.NotifyTableAsync(ticket.TableId, "TicketReady", new { ticket.Id }, cancellationToken);
+        await _notifier.NotifyStationAsync(ticket.StationId, "TicketReady", new { ticket.Id }, cancellationToken);
 
         return TicketResultMapper.ToTicketDto(ticket);
     }
