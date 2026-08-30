@@ -1,0 +1,45 @@
+using MediatR;
+using MenueOrder.Api.Contracts;
+using MenueOrder.Application.Features.Sessions.DTOs;
+using MenueOrder.Application.Features.Sessions.Commands.ScanTable;
+using MenueOrder.Application.Features.Sessions.Queries.GetCustomerSession;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MenueOrder.Api.Controllers;
+
+/// <summary>Customer-facing session endpoints. No login — Clients are identified only by their opaque session token.</summary>
+[ApiController]
+[Route("api/v1")]
+[AllowAnonymous]
+public class SessionsController : ControllerBase
+{
+    private readonly ISender _sender;
+
+    public SessionsController(ISender sender)
+    {
+        _sender = sender;
+    }
+
+    /// <summary>Resolves a scanned QR token into a Table Session + Customer Session, after the geofence check.</summary>
+    [HttpPost("scan")]
+    [ProducesResponseType(typeof(ScanResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<ScanResultDto>> Scan([FromBody] ScanRequest request, CancellationToken cancellationToken)
+    {
+        var command = new ScanTableCommand(request.QrToken, request.Latitude, request.Longitude, request.ExistingCustomerSessionToken);
+        var result = await _sender.Send(command, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Resumes a browser's stored customer session on page reload.</summary>
+    [HttpGet("customer-sessions/{token}")]
+    [ProducesResponseType(typeof(ScanResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ScanResultDto>> GetCustomerSession(string token, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetCustomerSessionQuery(token), cancellationToken);
+        return Ok(result);
+    }
+}

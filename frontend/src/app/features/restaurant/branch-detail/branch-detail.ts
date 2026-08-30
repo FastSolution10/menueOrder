@@ -3,14 +3,15 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BranchApiService } from '../../../core/services/branch-api.service';
 import { MenuManagement } from '../../menu/menu-management/menu-management';
+import { TableSessionMonitor } from '../../sessions/table-session-monitor/table-session-monitor';
 import { StaffList } from '../../staff/staff-list/staff-list';
 import { TableList } from '../../tables/table-list/table-list';
 
-type BranchTab = 'settings' | 'tables' | 'menu' | 'stations' | 'users' | 'coupons';
+type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'stations' | 'users' | 'coupons';
 
 @Component({
   selector: 'app-branch-detail',
-  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement],
+  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor],
   templateUrl: './branch-detail.html',
   styleUrl: './branch-detail.scss',
 })
@@ -35,6 +36,7 @@ export class BranchDetail {
     { id: 'settings', label: 'Settings' },
     { id: 'tables', label: 'Tables' },
     { id: 'menu', label: 'Menu' },
+    { id: 'sessions', label: 'Table Sessions' },
     { id: 'stations', label: 'Stations' },
     { id: 'users', label: 'Users' },
     { id: 'coupons', label: 'Coupons & Discounts' },

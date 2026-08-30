@@ -1,0 +1,13 @@
+.session-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--space-standard);
+
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+tr.is-active {
+  background: var(--color-surface-inset);
+}

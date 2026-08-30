@@ -1,0 +1,29 @@
+<div class="scan-page">
+  @if (phase() === 'checking') {
+    <div class="scan-card">
+      <div class="spinner"></div>
+      <p>Checking your location…</p>
+    </div>
+  } @else if (phase() === 'choice') {
+    <div class="scan-card">
+      <h2>Welcome back!</h2>
+      <p>We found a previous session for this table on this device.</p>
+      <div class="scan-actions">
+        <button type="button" class="btn btn-primary" (click)="continuePrevious()">Continue previous session</button>
+        <button type="button" class="btn btn-secondary" (click)="joinNew()">Join as new customer</button>
+      </div>
+    </div>
+  } @else if (phase() === 'error') {
+    <div class="scan-card">
+      <h2>We couldn't start your session</h2>
+      <p>{{ errorMessage() }}</p>
+      <p class="hint">Ask a member of staff to place a Manual Order for you.</p>
+    </div>
+  } @else if (phase() === 'success' && result(); as r) {
+    <div class="scan-card">
+      <h2>You're in — Table {{ r.tableNumber }}</h2>
+      <p>{{ r.branchName }} · Session {{ r.customerSessionLabel }}</p>
+      <p class="hint">Menu browsing and ordering are coming in the next update.</p>
+    </div>
+  }
+</div>

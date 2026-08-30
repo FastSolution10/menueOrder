@@ -50,7 +50,7 @@ public class GenerateTablesCommandHandler : IRequestHandler<GenerateTablesComman
         {
             BranchId = branch.Id,
             TableNumber = number,
-            QrToken = QrTokenGenerator.Generate(),
+            QrToken = OpaqueTokenGenerator.Generate(),
             QrGeneratedAt = DateTime.UtcNow,
         }).ToList();
 

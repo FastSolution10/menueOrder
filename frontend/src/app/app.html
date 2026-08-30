@@ -1,4 +1,6 @@
-<app-sidebar />
-<main class="app-main">
+@if (!isCustomerRoute()) {
+  <app-sidebar />
+}
+<main class="app-main" [class.app-main--full]="isCustomerRoute()">
   <router-outlet />
 </main>

@@ -1,0 +1,115 @@
+import { Component, OnDestroy, effect, inject, input, signal } from '@angular/core';
+import { TableSessionDetail, TableSessionSummary } from '../../../core/models/table-session.model';
+import { SessionApiService } from '../../../core/services/session-api.service';
+import { TableApiService } from '../../../core/services/table-api.service';
+import { RestaurantTable } from '../../../core/models/table.model';
+
+const POLL_INTERVAL_MS = 15000;
+
+@Component({
+  selector: 'app-table-session-monitor',
+  imports: [],
+  templateUrl: './table-session-monitor.html',
+  styleUrl: './table-session-monitor.scss',
+})
+export class TableSessionMonitor implements OnDestroy {
+  private readonly sessionApi = inject(SessionApiService);
+  private readonly tableApi = inject(TableApiService);
+  private pollHandle: ReturnType<typeof setInterval> | null = null;
+
+  readonly branchId = input.required<string>();
+
+  readonly sessions = signal<TableSessionSummary[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+
+  readonly selectedSessionId = signal<string | null>(null);
+  readonly detail = signal<TableSessionDetail | null>(null);
+
+  readonly availableTables = signal<RestaurantTable[]>([]);
+  readonly startingManualFor = signal<string | null>(null);
+  readonly manualResultLabel = signal<string | null>(null);
+
+  constructor() {
+    effect(() => {
+      const branchId = this.branchId();
+      this.load(branchId);
+      this.loadAvailableTables(branchId);
+      this.stopPolling();
+      this.pollHandle = setInterval(() => this.load(branchId, true), POLL_INTERVAL_MS);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.stopPolling();
+  }
+
+  private stopPolling(): void {
+    if (this.pollHandle) {
+      clearInterval(this.pollHandle);
+      this.pollHandle = null;
+    }
+  }
+
+  load(branchId: string, silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.error.set(null);
+    }
+    this.sessionApi.getTableSessionsByBranch(branchId).subscribe({
+      next: (sessions) => {
+        this.sessions.set(sessions);
+        this.loading.set(false);
+        const selected = this.selectedSessionId();
+        if (selected) {
+          this.loadDetail(selected);
+        }
+      },
+      error: () => {
+        this.error.set('Could not load table sessions.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  loadAvailableTables(branchId: string): void {
+    this.tableApi.getAllForBranch(branchId).subscribe({
+      next: (tables) => this.availableTables.set(tables.filter((t) => t.status === 'Available' || t.status === 'Occupied')),
+    });
+  }
+
+  selectSession(session: TableSessionSummary): void {
+    this.selectedSessionId.set(session.id);
+    this.loadDetail(session.id);
+  }
+
+  loadDetail(sessionId: string): void {
+    this.sessionApi.getTableSessionById(sessionId).subscribe({ next: (detail) => this.detail.set(detail) });
+  }
+
+  closeDetail(): void {
+    this.selectedSessionId.set(null);
+    this.detail.set(null);
+  }
+
+  elapsed(startedAt: string): string {
+    const minutes = Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 60000));
+    if (minutes < 60) {
+      return `${minutes}m`;
+    }
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  }
+
+  startManualSession(table: RestaurantTable): void {
+    this.startingManualFor.set(table.id);
+    this.manualResultLabel.set(null);
+    this.sessionApi.createManualSession(this.branchId(), table.id).subscribe({
+      next: (result) => {
+        this.startingManualFor.set(null);
+        this.manualResultLabel.set(`Started session ${result.customerSessionLabel} for Table ${result.tableNumber}.`);
+        this.load(this.branchId());
+      },
+      error: () => this.startingManualFor.set(null),
+    });
+  }
+}

@@ -2,8 +2,8 @@ using System.Security.Cryptography;
 
 namespace MenueOrder.Application.Common;
 
-/// <summary>Opaque, unguessable per-table QR token — never derived from or exposing the Table's internal Id.</summary>
-public static class QrTokenGenerator
+/// <summary>Opaque, unguessable random token — used for QR tokens and customer session tokens alike; never derived from or exposing an internal Id.</summary>
+public static class OpaqueTokenGenerator
 {
     public static string Generate()
     {

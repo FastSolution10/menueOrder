@@ -1,0 +1,104 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h2 style="font-size:18px;">Table Sessions</h2>
+      <p>Live view of active tables. Updates automatically every 15 seconds.</p>
+    </div>
+  </div>
+
+  @if (manualResultLabel()) {
+    <div class="card" style="margin-bottom:16px; background: var(--color-surface-inset);">
+      {{ manualResultLabel() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ error() }}</p>
+    </div>
+  } @else {
+    <div class="session-layout">
+      <div class="card" style="padding:0;">
+        @if (loading()) {
+          <div class="skeleton" style="width:100%;height:40px;margin:16px;"></div>
+        } @else if (sessions().length === 0) {
+          <div class="empty-state">
+            <h3>No active tables</h3>
+            <p>Active table sessions will show up here as customers scan in.</p>
+          </div>
+        } @else {
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Status</th>
+                <th>Customers</th>
+                <th>Elapsed</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (session of sessions(); track session.id) {
+                <tr [class.is-active]="selectedSessionId() === session.id" (click)="selectSession(session)" style="cursor:pointer;">
+                  <td><strong>Table {{ session.tableNumber }}</strong></td>
+                  <td>
+                    <span class="badge" [class.badge-success]="session.status === 'Active'" [class.badge-muted]="session.status !== 'Active'">
+                      {{ session.status }}
+                    </span>
+                  </td>
+                  <td>{{ session.activeCustomerSessionCount }}</td>
+                  <td>{{ elapsed(session.startedAt) }}</td>
+                  <td style="text-align:right;">
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="selectSession(session); $event.stopPropagation()">View</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="card">
+        @if (!detail()) {
+          <p class="hint">Select a table to see its customer sessions.</p>
+        } @else {
+          <div class="page-header" style="margin-bottom:12px;">
+            <strong>Table {{ detail()!.tableNumber }}</strong>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="closeDetail()">✕</button>
+          </div>
+          @for (cs of detail()!.customerSessions; track cs.id) {
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--color-surface-secondary);">
+              <div>
+                <strong>Session {{ cs.label }}</strong>
+                @if (cs.isManual) {
+                  <span class="badge badge-muted" style="margin-left:6px;">Manual</span>
+                }
+              </div>
+              <span class="badge" [class.badge-success]="cs.status === 'Active'" [class.badge-danger]="cs.status === 'Expired'">
+                {{ cs.status }}
+              </span>
+            </div>
+          }
+          <p class="hint" style="margin-top:12px;">Cart and order details arrive with the next update.</p>
+        }
+
+        <div style="margin-top:24px;">
+          <strong style="font-size:14px;">Start a Manual Session</strong>
+          <p class="hint">For customers whose location check fails or who have no smartphone.</p>
+          @if (availableTables().length === 0) {
+            <p class="hint">No tables available right now.</p>
+          } @else {
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+              @for (table of availableTables(); track table.id) {
+                <button type="button" class="btn btn-secondary btn-sm" [disabled]="startingManualFor() === table.id" (click)="startManualSession(table)">
+                  Table {{ table.tableNumber }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

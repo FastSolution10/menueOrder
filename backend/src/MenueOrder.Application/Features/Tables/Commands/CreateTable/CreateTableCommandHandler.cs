@@ -62,7 +62,7 @@ public class CreateTableCommandHandler : IRequestHandler<CreateTableCommand, Tab
         {
             BranchId = branch.Id,
             TableNumber = number,
-            QrToken = QrTokenGenerator.Generate(),
+            QrToken = OpaqueTokenGenerator.Generate(),
             QrGeneratedAt = DateTime.UtcNow,
         };
 

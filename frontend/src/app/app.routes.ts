@@ -3,6 +3,10 @@ import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 't/:branchId/:token',
+    loadComponent: () => import('./features/scan/scan-landing/scan-landing').then((m) => m.ScanLanding),
+  },
+  {
     path: 'staff/login',
     loadComponent: () => import('./features/auth/staff-login/staff-login').then((m) => m.StaffLogin),
   },

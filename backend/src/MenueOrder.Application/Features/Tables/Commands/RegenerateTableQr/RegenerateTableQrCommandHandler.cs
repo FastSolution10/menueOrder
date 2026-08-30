@@ -33,7 +33,7 @@ public class RegenerateTableQrCommandHandler : IRequestHandler<RegenerateTableQr
         }
 
         // Old printed QR stops resolving immediately: the previous token is gone once this saves.
-        table.QrToken = QrTokenGenerator.Generate();
+        table.QrToken = OpaqueTokenGenerator.Generate();
         table.QrGeneratedAt = DateTime.UtcNow;
 
         _tableRepository.Update(table);

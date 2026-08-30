@@ -15,6 +15,9 @@ public interface IApplicationDbContext
     DbSet<MenuItem> MenuItems { get; }
     DbSet<ModifierGroup> ModifierGroups { get; }
     DbSet<Modifier> Modifiers { get; }
+    DbSet<TableSession> TableSessions { get; }
+    DbSet<CustomerSession> CustomerSessions { get; }
+    DbSet<AuditLogEntry> AuditLogEntries { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
