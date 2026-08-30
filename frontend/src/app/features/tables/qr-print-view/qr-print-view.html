@@ -1,0 +1,43 @@
+<div class="page">
+  <div class="page-header qr-actions">
+    <div>
+      <a class="hint" style="text-decoration:none;"
+        [routerLink]="['/restaurants', restaurantId(), 'branches', branchId()]">← Back to Branch</a>
+      <h1>{{ branch()?.name ?? 'Branch' }} — QR Codes</h1>
+      <p>Print and place one QR code per physical table.</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-secondary" (click)="downloadAllAsImages()">
+        <span class="icon"><iconify-icon icon="lucide:image-down"></iconify-icon></span>
+        <span>Download All as Images</span>
+      </button>
+      <button type="button" class="btn btn-primary" (click)="print()">
+        <span class="icon"><iconify-icon icon="lucide:printer"></iconify-icon></span>
+        <span>Print / Download PDF</span>
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card empty-state">
+      <p>Loading QR codes…</p>
+    </div>
+  } @else if (tables().length === 0) {
+    <div class="card empty-state">
+      <h3>No tables to show</h3>
+      <p>Generate tables first, then come back here to print their QR codes.</p>
+    </div>
+  } @else {
+    <div class="qr-grid">
+      @for (table of tables(); track table.id) {
+        <div class="qr-card">
+          <canvas [id]="'qr-' + table.id"></canvas>
+          <div class="qr-label">
+            <strong>{{ branch()?.name }}</strong>
+            <span>Table {{ table.tableNumber }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

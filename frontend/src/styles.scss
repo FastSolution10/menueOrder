@@ -388,3 +388,13 @@ table.table {
   justify-content: center;
   background: transparent;
 }
+
+@media print {
+  app-sidebar {
+    display: none;
+  }
+
+  main.app-main {
+    padding: 0;
+  }
+}

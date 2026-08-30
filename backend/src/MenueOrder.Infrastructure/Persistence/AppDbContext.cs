@@ -17,6 +17,7 @@ public class AppDbContext : DbContext, IApplicationDbContext
     public DbSet<StaffUser> StaffUsers => Set<StaffUser>();
     public DbSet<StaffAssignment> StaffAssignments => Set<StaffAssignment>();
     public DbSet<Station> Stations => Set<Station>();
+    public DbSet<Table> Tables => Set<Table>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

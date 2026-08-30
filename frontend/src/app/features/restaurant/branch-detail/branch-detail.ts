@@ -3,12 +3,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BranchApiService } from '../../../core/services/branch-api.service';
 import { StaffList } from '../../staff/staff-list/staff-list';
+import { TableList } from '../../tables/table-list/table-list';
 
 type BranchTab = 'settings' | 'tables' | 'menu' | 'stations' | 'users' | 'coupons';
 
 @Component({
   selector: 'app-branch-detail',
-  imports: [ReactiveFormsModule, StaffList],
+  imports: [ReactiveFormsModule, StaffList, TableList],
   templateUrl: './branch-detail.html',
   styleUrl: './branch-detail.scss',
 })

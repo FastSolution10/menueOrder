@@ -44,6 +44,11 @@ export const routes: Routes = [
     path: 'restaurants/:restaurantId/branches/:branchId',
     loadComponent: () => import('./features/restaurant/branch-detail/branch-detail').then((m) => m.BranchDetail),
   },
+  {
+    path: 'restaurants/:restaurantId/branches/:branchId/qr-codes',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/tables/qr-print-view/qr-print-view').then((m) => m.QrPrintView),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'restaurants' },
   { path: '**', redirectTo: 'restaurants' },
 ];

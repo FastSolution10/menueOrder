@@ -1,0 +1,100 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h2 style="font-size:18px;">Tables</h2>
+      <p>Generate tables and print their QR codes for customers to scan.</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a class="btn btn-secondary" [routerLink]="['/restaurants', restaurantId(), 'branches', branchId(), 'qr-codes']">
+        <span class="icon"><iconify-icon icon="lucide:printer"></iconify-icon></span>
+        <span>Print All QR Codes</span>
+      </a>
+      <button type="button" class="btn btn-secondary" [disabled]="creatingSingle()" (click)="addSingleTable()">
+        <span class="icon"><iconify-icon icon="lucide:plus"></iconify-icon></span>
+        <span>Add Single Table</span>
+      </button>
+      <button type="button" class="btn btn-primary" (click)="openGenerateDialog()">
+        <span class="icon"><iconify-icon icon="lucide:layout-grid"></iconify-icon></span>
+        <span>Generate Tables</span>
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card" style="padding:0;">
+      @for (row of [1, 2, 3]; track row) {
+        <div class="skeleton-row">
+          <div class="skeleton" style="width:20%;height:16px;"></div>
+          <div class="skeleton" style="width:15%;height:16px;"></div>
+          <div class="skeleton" style="width:25%;height:16px;"></div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ error() }}</p>
+    </div>
+  } @else if (tables().length === 0) {
+    <div class="card empty-state">
+      <h3>No tables yet</h3>
+      <p>Generate your first batch of tables to start printing QR codes.</p>
+      <button type="button" class="btn btn-primary" (click)="openGenerateDialog()">+ Generate Tables</button>
+    </div>
+  } @else {
+    <div class="card" style="padding:0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Table Number</th>
+            <th>Status</th>
+            <th>QR Generated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (table of tables(); track table.id) {
+            <tr>
+              <td><strong>Table {{ table.tableNumber }}</strong></td>
+              <td>
+                <span class="badge"
+                  [class.badge-success]="table.status === 'Available'"
+                  [class.badge-danger]="table.status === 'Maintenance' || table.status === 'Closed'"
+                  [class.badge-muted]="table.status === 'Occupied' || table.status === 'Reserved'">
+                  {{ table.status }}
+                </span>
+              </td>
+              <td>{{ formatDate(table.qrGeneratedAt) }}</td>
+              <td style="text-align:right; white-space:nowrap;">
+                <a class="btn btn-ghost btn-sm" title="Download QR"
+                  [routerLink]="['/restaurants', restaurantId(), 'branches', branchId(), 'qr-codes']"
+                  [queryParams]="{ tableIds: table.id }">
+                  <span class="icon"><iconify-icon icon="lucide:qr-code"></iconify-icon></span>
+                </a>
+                <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningId() === table.id" (click)="regenerateQr(table)">
+                  Regenerate QR
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningId() === table.id" (click)="toggleMaintenance(table)">
+                  {{ table.status === 'Maintenance' ? 'Set Available' : 'Set Maintenance' }}
+                </button>
+                @if (canDelete(table)) {
+                  <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningId() === table.id" (click)="deleteTable(table)">
+                    Delete
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (showGenerateDialog()) {
+    <app-generate-tables-dialog
+      [branchId]="branchId()"
+      [nextTableNumber]="nextTableNumber()"
+      (closed)="closeGenerateDialog()"
+      (generated)="onGenerated($event)" />
+  }
+</div>

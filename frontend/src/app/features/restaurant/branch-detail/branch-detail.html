@@ -123,6 +123,12 @@
     } @else {
       <div class="placeholder-panel">Save this branch first, then you can add staff to it.</div>
     }
+  } @else if (activeTab() === 'tables') {
+    @if (branchId(); as bid) {
+      <app-table-list [restaurantId]="restaurantId()" [branchId]="bid" />
+    } @else {
+      <div class="placeholder-panel">Save this branch first, then you can generate tables.</div>
+    }
   } @else {
     <div class="placeholder-panel">
       This is where {{ activeTab() }} for this branch will live — coming in a later feature.
