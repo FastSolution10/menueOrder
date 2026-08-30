@@ -100,7 +100,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OccurredAt");
 
-                    b.ToTable("AuditLogEntries", (string)null);
+                    b.ToTable("AuditLogEntries");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Branch", b =>
@@ -181,7 +181,134 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("Branches", (string)null);
+                    b.ToTable("Branches");
+                });
+
+            modelBuilder.Entity("MenueOrder.Domain.Entities.Check", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("DiscountLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("GrandTotal")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("ServiceChargeAmount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid>("TableSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TableSessionId")
+                        .IsUnique();
+
+                    b.ToTable("Checks");
+                });
+
+            modelBuilder.Entity("MenueOrder.Domain.Entities.CheckCustomerBreakdown", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CheckId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<Guid>("CustomerSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CustomerSessionLabel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal>("DiscountShare")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("ServiceChargeShare")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("TaxShare")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CheckId");
+
+                    b.HasIndex("CustomerSessionId");
+
+                    b.ToTable("CheckCustomerBreakdowns");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.CustomerSession", b =>
@@ -246,7 +373,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableSessionId");
 
-                    b.ToTable("CustomerSessions", (string)null);
+                    b.ToTable("CustomerSessions");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.MenuCategory", b =>
@@ -292,7 +419,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BranchId");
 
-                    b.ToTable("MenuCategories", (string)null);
+                    b.ToTable("MenuCategories");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.MenuItem", b =>
@@ -361,7 +488,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StationId");
 
-                    b.ToTable("MenuItems", (string)null);
+                    b.ToTable("MenuItems");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Modifier", b =>
@@ -410,7 +537,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ModifierGroupId");
 
-                    b.ToTable("Modifiers", (string)null);
+                    b.ToTable("Modifiers");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.ModifierGroup", b =>
@@ -461,7 +588,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BranchId");
 
-                    b.ToTable("ModifierGroups", (string)null);
+                    b.ToTable("ModifierGroups");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Order", b =>
@@ -512,7 +639,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableSessionId");
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.OrderItem", b =>
@@ -585,7 +712,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.OrderItemModifier", b =>
@@ -636,7 +763,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderItemId");
 
-                    b.ToTable("OrderItemModifiers", (string)null);
+                    b.ToTable("OrderItemModifiers");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Restaurant", b =>
@@ -687,7 +814,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Restaurants", (string)null);
+                    b.ToTable("Restaurants");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.StaffAssignment", b =>
@@ -735,7 +862,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StaffUserId");
 
-                    b.ToTable("StaffAssignments", (string)null);
+                    b.ToTable("StaffAssignments");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.StaffUser", b =>
@@ -805,7 +932,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("[Phone] IS NOT NULL");
 
-                    b.ToTable("StaffUsers", (string)null);
+                    b.ToTable("StaffUsers");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Station", b =>
@@ -853,7 +980,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BranchId");
 
-                    b.ToTable("Stations", (string)null);
+                    b.ToTable("Stations");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Table", b =>
@@ -909,7 +1036,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("BranchId", "TableNumber")
                         .IsUnique();
 
-                    b.ToTable("Tables", (string)null);
+                    b.ToTable("Tables");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.TableSession", b =>
@@ -966,7 +1093,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableId");
 
-                    b.ToTable("TableSessions", (string)null);
+                    b.ToTable("TableSessions");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Ticket", b =>
@@ -1020,7 +1147,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableId");
 
-                    b.ToTable("Tickets", (string)null);
+                    b.ToTable("Tickets");
                 });
 
             modelBuilder.Entity("StaffAssignmentStation", b =>
@@ -1062,6 +1189,28 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Restaurant");
+                });
+
+            modelBuilder.Entity("MenueOrder.Domain.Entities.Check", b =>
+                {
+                    b.HasOne("MenueOrder.Domain.Entities.TableSession", "TableSession")
+                        .WithMany()
+                        .HasForeignKey("TableSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TableSession");
+                });
+
+            modelBuilder.Entity("MenueOrder.Domain.Entities.CheckCustomerBreakdown", b =>
+                {
+                    b.HasOne("MenueOrder.Domain.Entities.Check", "Check")
+                        .WithMany("CustomerBreakdowns")
+                        .HasForeignKey("CheckId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Check");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.CustomerSession", b =>
@@ -1304,6 +1453,11 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .HasForeignKey("StationsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MenueOrder.Domain.Entities.Check", b =>
+                {
+                    b.Navigation("CustomerBreakdowns");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.MenuCategory", b =>

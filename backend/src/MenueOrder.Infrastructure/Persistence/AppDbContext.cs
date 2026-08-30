@@ -29,6 +29,8 @@ public class AppDbContext : DbContext, IApplicationDbContext
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<OrderItemModifier> OrderItemModifiers => Set<OrderItemModifier>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
+    public DbSet<Check> Checks => Set<Check>();
+    public DbSet<CheckCustomerBreakdown> CheckCustomerBreakdowns => Set<CheckCustomerBreakdown>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

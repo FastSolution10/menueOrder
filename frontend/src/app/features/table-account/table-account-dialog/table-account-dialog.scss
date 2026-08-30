@@ -1,0 +1,28 @@
+.table-account-modal {
+  max-width: 480px;
+}
+
+.customer-section {
+  padding: 8px 0;
+  border-top: 1px solid var(--color-surface-secondary);
+}
+
+.account-item-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 14px;
+}
+
+.account-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-surface-secondary);
+}
+
+@media print {
+  .account-close,
+  .account-actions {
+    display: none;
+  }
+}

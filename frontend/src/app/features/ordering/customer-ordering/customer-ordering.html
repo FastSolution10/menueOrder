@@ -10,6 +10,7 @@
       Cart @if (cartCount() > 0) { ({{ cartCount() }}) }
     </button>
     <button type="button" class="tab" [class.is-active]="tab() === 'orders'" (click)="setTab('orders')">My Orders</button>
+    <button type="button" class="tab" [class.is-active]="tab() === 'check'" (click)="setTab('check')">Check</button>
   </div>
 
   <div class="ordering-body">
@@ -69,7 +70,7 @@
           </button>
         </div>
       }
-    } @else {
+    } @else if (tab() === 'orders') {
       @if (loadingOrders()) {
         <p class="hint">Loading your orders…</p>
       } @else if (myOrders().length === 0) {
@@ -82,7 +83,7 @@
                 <span>{{ item.quantity }}× {{ item.name }}</span>
                 <span class="badge"
                   [class.badge-success]="item.status === 'Approved' || item.status === 'Ready' || item.status === 'Served'"
-                  [class.badge-danger]="item.status === 'Rejected'"
+                  [class.badge-danger]="item.status === 'Rejected' || item.status === 'Cancelled'"
                   [class.badge-muted]="item.status === 'PendingApproval' || item.status === 'Preparing'">
                   {{ item.status }}
                 </span>
@@ -93,6 +94,31 @@
             }
           </div>
         }
+      }
+    } @else {
+      @if (loadingCheck()) {
+        <p class="hint">Loading your check…</p>
+      } @else if (checkError()) {
+        <p class="hint">{{ checkError() }}</p>
+      } @else if (myCheck(); as check) {
+        <div class="card" style="margin-bottom:12px;">
+          @for (item of check.myBreakdown.items; track item.id) {
+            <div class="order-item-row">
+              <span>{{ item.quantity }}× {{ item.name }}</span>
+              <span>{{ item.lineTotal | number: '1.2-2' }}</span>
+            </div>
+          }
+          <div class="order-item-row" style="font-weight:600; border-top:1px solid var(--color-surface-secondary); margin-top:6px; padding-top:6px;">
+            <span>Your Total</span>
+            <span>{{ check.myBreakdown.total | number: '1.2-2' }}</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="order-item-row" style="font-size:16px; font-weight:700;">
+            <span>Table Grand Total</span>
+            <span>{{ check.tableGrandTotal | number: '1.2-2' }}</span>
+          </div>
+        </div>
       }
     }
   </div>

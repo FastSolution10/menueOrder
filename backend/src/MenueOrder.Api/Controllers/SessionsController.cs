@@ -2,6 +2,8 @@ using MediatR;
 using MenueOrder.Api.Contracts;
 using MenueOrder.Application.Features.Orders.DTOs;
 using MenueOrder.Application.Features.Orders.Queries.GetMyOrders;
+using MenueOrder.Application.Features.TableAccounts.DTOs;
+using MenueOrder.Application.Features.TableAccounts.Queries.GetMyCheck;
 using MenueOrder.Application.Features.Sessions.DTOs;
 using MenueOrder.Application.Features.Sessions.Commands.ScanTable;
 using MenueOrder.Application.Features.Sessions.Queries.GetCustomerSession;
@@ -52,6 +54,17 @@ public class SessionsController : ControllerBase
     public async Task<ActionResult<List<OrderDto>>> GetMyOrders(string token, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new GetMyOrdersQuery(token), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Customer Check View — their own breakdown plus the shared table grand total.</summary>
+    [HttpGet("customer-sessions/{token}/check")]
+    [ProducesResponseType(typeof(MyCheckDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<MyCheckDto>> GetMyCheck(string token, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetMyCheckQuery(token), cancellationToken);
         return Ok(result);
     }
 }

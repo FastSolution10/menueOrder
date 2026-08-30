@@ -22,6 +22,8 @@ public interface IApplicationDbContext
     DbSet<OrderItem> OrderItems { get; }
     DbSet<OrderItemModifier> OrderItemModifiers { get; }
     DbSet<Ticket> Tickets { get; }
+    DbSet<Check> Checks { get; }
+    DbSet<CheckCustomerBreakdown> CheckCustomerBreakdowns { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

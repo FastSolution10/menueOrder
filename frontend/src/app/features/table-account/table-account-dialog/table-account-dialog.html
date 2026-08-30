@@ -1,0 +1,75 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal table-account-modal" (click)="$event.stopPropagation()">
+    <div class="card">
+      @if (loading()) {
+        <p class="hint">Loading table account…</p>
+      } @else if (error() && !account()) {
+        <p class="error">{{ error() }}</p>
+      } @else if (account(); as acc) {
+        <div class="page-header account-header" style="margin-bottom:12px;">
+          <div>
+            <h1 style="font-size:20px;">Table {{ acc.tableNumber }}</h1>
+            <p>{{ acc.guestCount }} guest(s) @if (acc.isGenerated) { · Check generated }</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm account-close" (click)="close()">✕</button>
+        </div>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        @for (customer of acc.customers; track customer.customerSessionId) {
+          <div class="customer-section">
+            <strong>Session {{ customer.customerSessionLabel }}</strong>
+            @for (item of customer.items; track item.id) {
+              <div class="account-item-row">
+                <span>{{ item.quantity }}× {{ item.name }}</span>
+                <span>{{ item.lineTotal | number: '1.2-2' }}</span>
+              </div>
+            }
+            @if (customer.items.length === 0) {
+              <p class="hint">No billable items.</p>
+            }
+            <div class="account-item-row" style="font-weight:600;">
+              <span>Subtotal</span>
+              <span>{{ customer.subtotal | number: '1.2-2' }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="account-footer">
+          @if (!acc.isGenerated) {
+            <div class="form-grid" style="margin-bottom:8px;">
+              <div class="field">
+                <label>Discount/Coupon Amount</label>
+                <input class="input" type="number" step="0.01" [value]="discountAmount()" (input)="discountAmount.set(+$any($event.target).value)" />
+              </div>
+              <div class="field">
+                <label>Label <span class="hint">(optional)</span></label>
+                <input class="input" [value]="discountLabel()" (input)="discountLabel.set($any($event.target).value)" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-bottom:12px;" (click)="applyDiscount()">Apply</button>
+          }
+
+          <div class="account-item-row"><span>Subtotal</span><span>{{ acc.subtotal | number: '1.2-2' }}</span></div>
+          @if (acc.discountAmount > 0) {
+            <div class="account-item-row"><span>Discount @if (acc.discountLabel) { ({{ acc.discountLabel }}) }</span><span>-{{ acc.discountAmount | number: '1.2-2' }}</span></div>
+          }
+          <div class="account-item-row"><span>Tax</span><span>{{ acc.taxAmount | number: '1.2-2' }}</span></div>
+          <div class="account-item-row"><span>Service Charge</span><span>{{ acc.serviceChargeAmount | number: '1.2-2' }}</span></div>
+          <div class="account-item-row" style="font-size:18px; font-weight:700;"><span>Grand Total</span><span>{{ acc.grandTotal | number: '1.2-2' }}</span></div>
+        </div>
+
+        <div class="form-actions account-actions">
+          <button type="button" class="btn btn-secondary" (click)="print()">Print Check</button>
+          @if (!acc.isGenerated) {
+            <button type="button" class="btn btn-primary" [disabled]="generating()" (click)="generateCheck()">
+              {{ generating() ? 'Generating…' : 'Generate Check' }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

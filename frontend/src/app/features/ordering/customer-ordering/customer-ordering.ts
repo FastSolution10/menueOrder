@@ -1,10 +1,12 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { BranchMenu, BranchMenuItem, CartLine, Order } from '../../../core/models/order.model';
+import { MyCheck } from '../../../core/models/table-account.model';
 import { OrderApiService } from '../../../core/services/order-api.service';
+import { TableAccountApiService } from '../../../core/services/table-account-api.service';
 import { ItemDetailDialog } from '../item-detail-dialog/item-detail-dialog';
 
-type OrderingTab = 'menu' | 'cart' | 'orders';
+type OrderingTab = 'menu' | 'cart' | 'orders' | 'check';
 
 @Component({
   selector: 'app-customer-ordering',
@@ -14,6 +16,7 @@ type OrderingTab = 'menu' | 'cart' | 'orders';
 })
 export class CustomerOrdering {
   private readonly orderApi = inject(OrderApiService);
+  private readonly tableAccountApi = inject(TableAccountApiService);
 
   readonly branchId = input.required<string>();
   readonly customerSessionToken = input.required<string>();
@@ -28,6 +31,9 @@ export class CustomerOrdering {
   readonly submitting = signal(false);
   readonly submitError = signal<string | null>(null);
   readonly selectedItem = signal<BranchMenuItem | null>(null);
+  readonly myCheck = signal<MyCheck | null>(null);
+  readonly loadingCheck = signal(false);
+  readonly checkError = signal<string | null>(null);
 
   readonly cartCount = computed(() => this.cart().reduce((sum, line) => sum + line.quantity, 0));
   readonly cartTotal = computed(() => this.cart().reduce((sum, line) => sum + this.lineTotal(line), 0));
@@ -51,6 +57,24 @@ export class CustomerOrdering {
     if (tab === 'orders') {
       this.loadOrders();
     }
+    if (tab === 'check') {
+      this.loadCheck();
+    }
+  }
+
+  loadCheck(): void {
+    this.loadingCheck.set(true);
+    this.checkError.set(null);
+    this.tableAccountApi.getMyCheck(this.customerSessionToken()).subscribe({
+      next: (check) => {
+        this.myCheck.set(check);
+        this.loadingCheck.set(false);
+      },
+      error: (err) => {
+        this.checkError.set(err.error?.title ?? "The check hasn't been requested yet.");
+        this.loadingCheck.set(false);
+      },
+    });
   }
 
   loadOrders(): void {
