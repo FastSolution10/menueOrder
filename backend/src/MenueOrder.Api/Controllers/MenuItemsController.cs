@@ -34,6 +34,7 @@ public class MenuItemsController : ControllerBase
             request.Description,
             request.PhotoUrl,
             request.Price,
+            request.StationId,
             request.ModifierGroupIds);
         var result = await _sender.Send(command, cancellationToken);
         return CreatedAtAction("GetItems", "MenuCategory", new { categoryId = request.CategoryId }, result);

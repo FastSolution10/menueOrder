@@ -10,6 +10,8 @@ public class MenuItemDto
     public string? PhotoUrl { get; set; }
     public decimal Price { get; set; }
     public string Availability { get; set; } = string.Empty;
+    public Guid? StationId { get; set; }
+    public string? StationName { get; set; }
     public List<Guid> ModifierGroupIds { get; set; } = new();
     public List<string> ModifierGroupNames { get; set; } = new();
 }

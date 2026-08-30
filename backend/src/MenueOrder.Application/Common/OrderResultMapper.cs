@@ -14,7 +14,7 @@ public static class OrderResultMapper
         Items = order.Items.Select(ToOrderItemDto).ToList(),
     };
 
-    private static OrderItemDto ToOrderItemDto(OrderItem item)
+    public static OrderItemDto ToOrderItemDto(OrderItem item)
     {
         var modifiersTotal = item.Modifiers.Sum(m => m.PriceAdjustmentSnapshot);
         return new OrderItemDto
@@ -27,6 +27,7 @@ public static class OrderResultMapper
             LineTotal = (item.UnitPriceSnapshot + modifiersTotal) * item.Quantity,
             Status = item.Status.ToString(),
             RejectionReason = item.RejectionReason,
+            StationName = item.Station?.Name,
             Modifiers = item.Modifiers.Select(m => new OrderItemModifierDto
             {
                 Id = m.Id,

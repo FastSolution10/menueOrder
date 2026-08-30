@@ -1,7 +1,9 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MenuCategory, MenuItem, MenuItemAvailability, ModifierGroup } from '../../../core/models/menu.model';
+import { Station } from '../../../core/models/staff.model';
 import { MenuApiService } from '../../../core/services/menu-api.service';
+import { StationApiService } from '../../../core/services/station-api.service';
 import { ModifierGroupEditorDialog } from '../modifier-group-editor-dialog/modifier-group-editor-dialog';
 
 @Component({
@@ -13,6 +15,7 @@ import { ModifierGroupEditorDialog } from '../modifier-group-editor-dialog/modif
 export class ItemEditorDialog {
   private readonly fb = inject(FormBuilder);
   private readonly menuApi = inject(MenuApiService);
+  private readonly stationApi = inject(StationApiService);
 
   readonly branchId = input.required<string>();
   readonly categories = input.required<MenuCategory[]>();
@@ -29,6 +32,7 @@ export class ItemEditorDialog {
   readonly error = signal<string | null>(null);
   readonly selectedGroupIds = signal<string[]>([]);
   readonly showGroupDialog = signal(false);
+  readonly stations = signal<Station[]>([]);
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -37,9 +41,15 @@ export class ItemEditorDialog {
     price: [0, [Validators.required, Validators.min(0)]],
     categoryId: this.fb.nonNullable.control('', Validators.required),
     availability: this.fb.nonNullable.control<MenuItemAvailability>('Available'),
+    stationId: [''],
   });
 
   constructor() {
+    effect(() => {
+      const branchId = this.branchId();
+      this.stationApi.getAllForBranch(branchId).subscribe({ next: (stations) => this.stations.set(stations) });
+    });
+
     effect(() => {
       const item = this.editingItem();
       if (!item) {
@@ -50,6 +60,7 @@ export class ItemEditorDialog {
           price: 0,
           categoryId: this.defaultCategoryId() ?? '',
           availability: 'Available',
+          stationId: '',
         });
         this.selectedGroupIds.set([]);
         return;
@@ -61,6 +72,7 @@ export class ItemEditorDialog {
         price: item.price,
         categoryId: item.categoryId,
         availability: item.availability,
+        stationId: item.stationId ?? '',
       });
       this.selectedGroupIds.set([...item.modifierGroupIds]);
     });
@@ -109,6 +121,7 @@ export class ItemEditorDialog {
       description: value.description || null,
       photoUrl: value.photoUrl || null,
       price: value.price,
+      stationId: value.stationId || null,
       modifierGroupIds: this.selectedGroupIds(),
     };
     const request = editing

@@ -10,4 +10,5 @@ public record CreateMenuItemCommand(
     string? Description,
     string? PhotoUrl,
     decimal Price,
+    Guid? StationId,
     List<Guid> ModifierGroupIds) : IRequest<MenuItemDto>;

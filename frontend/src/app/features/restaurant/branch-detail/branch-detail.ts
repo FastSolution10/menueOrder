@@ -2,16 +2,17 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BranchApiService } from '../../../core/services/branch-api.service';
+import { ApprovalQueue } from '../../approvals/approval-queue/approval-queue';
 import { MenuManagement } from '../../menu/menu-management/menu-management';
 import { TableSessionMonitor } from '../../sessions/table-session-monitor/table-session-monitor';
 import { StaffList } from '../../staff/staff-list/staff-list';
 import { TableList } from '../../tables/table-list/table-list';
 
-type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'stations' | 'users' | 'coupons';
+type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'approvals' | 'stations' | 'users' | 'coupons';
 
 @Component({
   selector: 'app-branch-detail',
-  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor],
+  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor, ApprovalQueue],
   templateUrl: './branch-detail.html',
   styleUrl: './branch-detail.scss',
 })
@@ -37,6 +38,7 @@ export class BranchDetail {
     { id: 'tables', label: 'Tables' },
     { id: 'menu', label: 'Menu' },
     { id: 'sessions', label: 'Table Sessions' },
+    { id: 'approvals', label: 'Approval Queue' },
     { id: 'stations', label: 'Stations' },
     { id: 'users', label: 'Users' },
     { id: 'coupons', label: 'Coupons & Discounts' },

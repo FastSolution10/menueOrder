@@ -17,6 +17,7 @@ public class OrderItemDto
     public decimal LineTotal { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? RejectionReason { get; set; }
+    public string? StationName { get; set; }
     public List<OrderItemModifierDto> Modifiers { get; set; } = new();
 }
 

@@ -42,6 +42,11 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
             .HasForeignKey(i => i.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(i => i.Station)
+            .WithMany()
+            .HasForeignKey(i => i.StationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasMany(i => i.ModifierGroups)
             .WithMany(g => g.Items)
             .UsingEntity(j => j.ToTable("MenuItemModifierGroups"));

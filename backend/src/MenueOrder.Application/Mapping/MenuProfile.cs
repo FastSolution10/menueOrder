@@ -18,6 +18,7 @@ public class MenuProfile : Profile
 
         CreateMap<MenuItem, MenuItemDto>()
             .ForMember(dest => dest.Availability, opt => opt.MapFrom(src => src.Availability.ToString()))
+            .ForMember(dest => dest.StationName, opt => opt.MapFrom(src => src.Station != null ? src.Station.Name : null))
             .ForMember(dest => dest.ModifierGroupIds, opt => opt.MapFrom(src => src.ModifierGroups.Select(g => g.Id)))
             .ForMember(dest => dest.ModifierGroupNames, opt => opt.MapFrom(src => src.ModifierGroups.Select(g => g.Name)));
     }

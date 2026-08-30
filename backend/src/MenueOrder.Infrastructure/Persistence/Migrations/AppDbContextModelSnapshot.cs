@@ -343,6 +343,9 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<Guid?>("StationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -355,6 +358,8 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("BranchId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("StationId");
 
                     b.ToTable("MenuItems");
                 });
@@ -549,6 +554,9 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<Guid?>("StationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -569,6 +577,8 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("MenuItemId");
 
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("StationId");
 
                     b.ToTable("OrderItems");
                 });
@@ -1026,9 +1036,16 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("MenueOrder.Domain.Entities.Station", "Station")
+                        .WithMany()
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Branch");
 
                     b.Navigation("Category");
+
+                    b.Navigation("Station");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Modifier", b =>
@@ -1086,9 +1103,16 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MenueOrder.Domain.Entities.Station", "Station")
+                        .WithMany()
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("MenuItem");
 
                     b.Navigation("Order");
+
+                    b.Navigation("Station");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.OrderItemModifier", b =>

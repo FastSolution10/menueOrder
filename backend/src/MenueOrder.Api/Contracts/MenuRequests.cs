@@ -16,6 +16,7 @@ public record CreateMenuItemRequest(
     string? Description,
     string? PhotoUrl,
     decimal Price,
+    Guid? StationId,
     List<Guid> ModifierGroupIds);
 
 /// <summary>Payload for the Item Editor's "Save" flow.</summary>
@@ -26,6 +27,7 @@ public record UpdateMenuItemRequest(
     string? PhotoUrl,
     decimal Price,
     MenuItemAvailability Availability,
+    Guid? StationId,
     List<Guid> ModifierGroupIds);
 
 /// <summary>Payload for the Modifier Group Editor's "Save" flow — Modifiers is the full, replace-style row list.</summary>

@@ -50,16 +50,27 @@
         </div>
       </div>
 
-      @if (isEditMode()) {
+      <div class="form-grid">
+        @if (isEditMode()) {
+          <div class="field">
+            <label for="itemAvailability">Availability</label>
+            <select id="itemAvailability" class="input" formControlName="availability">
+              <option value="Available">Available</option>
+              <option value="Unavailable">Unavailable</option>
+              <option value="TemporarilyUnavailable">Temporarily Unavailable</option>
+            </select>
+          </div>
+        }
         <div class="field">
-          <label for="itemAvailability">Availability</label>
-          <select id="itemAvailability" class="input" formControlName="availability">
-            <option value="Available">Available</option>
-            <option value="Unavailable">Unavailable</option>
-            <option value="TemporarilyUnavailable">Temporarily Unavailable</option>
+          <label for="itemStation">Station <span class="hint">(routes approved items to prep)</span></label>
+          <select id="itemStation" class="input" formControlName="stationId">
+            <option value="">No station</option>
+            @for (station of stations(); track station.id) {
+              <option [value]="station.id">{{ station.name }}</option>
+            }
           </select>
         </div>
-      }
+      </div>
 
       <div class="field">
         <label>Modifier Groups <span class="hint">(optional)</span></label>

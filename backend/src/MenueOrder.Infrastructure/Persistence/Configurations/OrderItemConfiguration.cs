@@ -33,7 +33,13 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
             .HasForeignKey(i => i.MenuItemId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(i => i.Station)
+            .WithMany()
+            .HasForeignKey(i => i.StationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(i => i.OrderId);
         builder.HasIndex(i => i.MenuItemId);
+        builder.HasIndex(i => i.StationId);
     }
 }

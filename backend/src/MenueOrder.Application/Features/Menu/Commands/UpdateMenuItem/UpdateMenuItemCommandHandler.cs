@@ -26,6 +26,7 @@ public class UpdateMenuItemCommandHandler : IRequestHandler<UpdateMenuItemComman
     {
         var item = await _context.MenuItems
             .Include(i => i.ModifierGroups)
+            .Include(i => i.Station)
             .FirstOrDefaultAsync(i => i.Id == request.ItemId, cancellationToken)
             ?? throw new NotFoundException(nameof(MenuItem), request.ItemId);
 
@@ -41,12 +42,20 @@ public class UpdateMenuItemCommandHandler : IRequestHandler<UpdateMenuItemComman
             .Where(g => g.BranchId == item.BranchId && request.ModifierGroupIds.Contains(g.Id))
             .ToListAsync(cancellationToken);
 
+        Station? station = null;
+        if (request.StationId.HasValue)
+        {
+            station = await _context.Stations.FirstOrDefaultAsync(s => s.Id == request.StationId && s.BranchId == item.BranchId, cancellationToken)
+                ?? throw new NotFoundException(nameof(Station), request.StationId);
+        }
+
         item.CategoryId = category.Id;
         item.Name = request.Name;
         item.Description = request.Description;
         item.PhotoUrl = request.PhotoUrl;
         item.Price = request.Price;
         item.Availability = request.Availability;
+        item.Station = station;
         item.ModifierGroups = modifierGroups;
 
         await _context.SaveChangesAsync(cancellationToken);

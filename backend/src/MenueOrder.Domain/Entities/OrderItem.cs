@@ -16,7 +16,11 @@ public class OrderItem : BaseEntity
     public OrderItemStatus Status { get; set; } = OrderItemStatus.PendingApproval;
     public string? RejectionReason { get; set; }
 
+    /// <summary>Snapshotted from Item.Station at approval time — the station this ticket routes to.</summary>
+    public Guid? StationId { get; set; }
+
     public Order Order { get; set; } = null!;
     public MenuItem MenuItem { get; set; } = null!;
+    public Station? Station { get; set; }
     public List<OrderItemModifier> Modifiers { get; set; } = new();
 }

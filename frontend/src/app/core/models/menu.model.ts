@@ -34,6 +34,8 @@ export interface MenuItem {
   photoUrl: string | null;
   price: number;
   availability: MenuItemAvailability;
+  stationId: string | null;
+  stationName: string | null;
   modifierGroupIds: string[];
   modifierGroupNames: string[];
 }
@@ -58,6 +60,7 @@ export interface CreateMenuItemPayload {
   description: string | null;
   photoUrl: string | null;
   price: number;
+  stationId: string | null;
   modifierGroupIds: string[];
 }
 

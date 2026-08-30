@@ -39,6 +39,13 @@ public class CreateMenuItemCommandHandler : IRequestHandler<CreateMenuItemComman
             .Where(g => g.BranchId == branch.Id && request.ModifierGroupIds.Contains(g.Id))
             .ToListAsync(cancellationToken);
 
+        Station? station = null;
+        if (request.StationId.HasValue)
+        {
+            station = await _context.Stations.FirstOrDefaultAsync(s => s.Id == request.StationId && s.BranchId == branch.Id, cancellationToken)
+                ?? throw new NotFoundException(nameof(Station), request.StationId);
+        }
+
         var item = new MenuItem
         {
             BranchId = branch.Id,
@@ -48,6 +55,7 @@ public class CreateMenuItemCommandHandler : IRequestHandler<CreateMenuItemComman
             PhotoUrl = request.PhotoUrl,
             Price = request.Price,
             Availability = MenuItemAvailability.Available,
+            Station = station,
             ModifierGroups = modifierGroups,
         };
 

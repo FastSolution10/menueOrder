@@ -38,6 +38,7 @@ public class MenuItemController : ControllerBase
             request.PhotoUrl,
             request.Price,
             request.Availability,
+            request.StationId,
             request.ModifierGroupIds);
         var result = await _sender.Send(command, cancellationToken);
         return Ok(result);

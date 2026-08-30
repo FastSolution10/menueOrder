@@ -12,4 +12,5 @@ public record UpdateMenuItemCommand(
     string? PhotoUrl,
     decimal Price,
     MenuItemAvailability Availability,
+    Guid? StationId,
     List<Guid> ModifierGroupIds) : IRequest<MenuItemDto>;

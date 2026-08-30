@@ -21,6 +21,7 @@ public class GetMenuItemsByCategoryQueryHandler : IRequestHandler<GetMenuItemsBy
     {
         var items = await _context.MenuItems.AsNoTracking()
             .Include(i => i.ModifierGroups)
+            .Include(i => i.Station)
             .Where(i => i.CategoryId == request.CategoryId)
             .OrderBy(i => i.Name)
             .ToListAsync(cancellationToken);
