@@ -42,6 +42,8 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, B
             TaxRatePercent = request.TaxRatePercent,
             ServiceChargePercent = request.ServiceChargePercent,
             CurrencyOverride = string.IsNullOrWhiteSpace(request.CurrencyOverride) ? null : request.CurrencyOverride.ToUpperInvariant(),
+            MaxOrdersPerCustomerSessionPerWindow = request.MaxOrdersPerCustomerSessionPerWindow,
+            RateLimitWindowMinutes = request.RateLimitWindowMinutes,
             OpeningHours = request.OpeningHours?.Select(h => new OpeningHour
             {
                 Day = h.Day,

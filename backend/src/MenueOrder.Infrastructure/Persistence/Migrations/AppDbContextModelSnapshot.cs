@@ -142,6 +142,11 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.Property<decimal?>("Longitude")
                         .HasColumnType("decimal(9,6)");
 
+                    b.Property<int>("MaxOrdersPerCustomerSessionPerWindow")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(10);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -150,6 +155,11 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.Property<string>("OpeningHours")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RateLimitWindowMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(15);
 
                     b.Property<Guid>("RestaurantId")
                         .HasColumnType("uniqueidentifier");

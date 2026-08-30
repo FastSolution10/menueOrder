@@ -39,6 +39,8 @@ export interface Branch {
   openingHours: OpeningHour[];
   tableCount: number;
   menuItemCount: number;
+  maxOrdersPerCustomerSessionPerWindow: number;
+  rateLimitWindowMinutes: number;
 }
 
 export interface BranchPayload {
@@ -52,6 +54,8 @@ export interface BranchPayload {
   serviceChargePercent: number;
   currencyOverride?: string | null;
   openingHours: OpeningHour[];
+  maxOrdersPerCustomerSessionPerWindow: number;
+  rateLimitWindowMinutes: number;
 }
 
 export interface PagedResult<T> {

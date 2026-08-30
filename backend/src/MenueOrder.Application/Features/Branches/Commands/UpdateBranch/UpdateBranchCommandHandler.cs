@@ -32,6 +32,8 @@ public class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand, B
         branch.TaxRatePercent = request.TaxRatePercent;
         branch.ServiceChargePercent = request.ServiceChargePercent;
         branch.CurrencyOverride = string.IsNullOrWhiteSpace(request.CurrencyOverride) ? null : request.CurrencyOverride.ToUpperInvariant();
+        branch.MaxOrdersPerCustomerSessionPerWindow = request.MaxOrdersPerCustomerSessionPerWindow;
+        branch.RateLimitWindowMinutes = request.RateLimitWindowMinutes;
         branch.OpeningHours = request.OpeningHours?.Select(h => new OpeningHour
         {
             Day = h.Day,

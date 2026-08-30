@@ -23,7 +23,8 @@ public class SubmitOrderCommandHandler : IRequestHandler<SubmitOrderCommand, Ord
             .FirstOrDefaultAsync(cs => cs.SessionToken == request.CustomerSessionToken, cancellationToken)
             ?? throw new NotFoundException(nameof(CustomerSession), request.CustomerSessionToken);
 
-        var order = await new OrderBuilder(_context).BuildAsync(customerSession, "Client", null, request.Lines, cancellationToken);
+        var order = await new OrderBuilder(_context).BuildAsync(
+            customerSession, "Client", null, request.Lines, cancellationToken, request.Latitude, request.Longitude);
 
         return OrderResultMapper.ToOrderDto(order);
     }

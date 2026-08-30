@@ -39,7 +39,8 @@ public class OrdersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<OrderDto>> Submit([FromBody] SubmitOrderRequest request, CancellationToken cancellationToken)
     {
-        var result = await _sender.Send(new SubmitOrderCommand(request.CustomerSessionToken, request.Lines), cancellationToken);
+        var command = new SubmitOrderCommand(request.CustomerSessionToken, request.Lines, request.Latitude, request.Longitude);
+        var result = await _sender.Send(command, cancellationToken);
         return Ok(result);
     }
 }

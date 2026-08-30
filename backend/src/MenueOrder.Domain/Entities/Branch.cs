@@ -18,5 +18,9 @@ public class Branch : BaseEntity
     public string? CurrencyOverride { get; set; }
     public List<OpeningHour> OpeningHours { get; set; } = new();
 
+    /// <summary>Order-submission rate limit — blunts spam/scripted abuse of a shared QR link.</summary>
+    public int MaxOrdersPerCustomerSessionPerWindow { get; set; } = 10;
+    public int RateLimitWindowMinutes { get; set; } = 15;
+
     public Restaurant Restaurant { get; set; } = null!;
 }

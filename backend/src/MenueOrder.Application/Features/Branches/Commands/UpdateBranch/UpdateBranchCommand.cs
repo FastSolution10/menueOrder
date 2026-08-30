@@ -14,4 +14,6 @@ public record UpdateBranchCommand(
     decimal TaxRatePercent,
     decimal ServiceChargePercent,
     string? CurrencyOverride,
-    List<OpeningHourDto>? OpeningHours) : IRequest<BranchDto>;
+    List<OpeningHourDto>? OpeningHours,
+    int MaxOrdersPerCustomerSessionPerWindow,
+    int RateLimitWindowMinutes) : IRequest<BranchDto>;

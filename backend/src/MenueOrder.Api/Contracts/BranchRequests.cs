@@ -13,7 +13,9 @@ public record BranchRequest(
     decimal TaxRatePercent,
     decimal ServiceChargePercent,
     string? CurrencyOverride,
-    List<OpeningHourDto>? OpeningHours);
+    List<OpeningHourDto>? OpeningHours,
+    int MaxOrdersPerCustomerSessionPerWindow,
+    int RateLimitWindowMinutes);
 
 /// <summary>Payload for changing a branch's active/inactive status.</summary>
 public record BranchStatusRequest(string Status);

@@ -52,7 +52,9 @@ public class BranchesController : ControllerBase
             request.TaxRatePercent,
             request.ServiceChargePercent,
             request.CurrencyOverride,
-            request.OpeningHours);
+            request.OpeningHours,
+            request.MaxOrdersPerCustomerSessionPerWindow,
+            request.RateLimitWindowMinutes);
         var result = await _sender.Send(command, cancellationToken);
         return Ok(result);
     }

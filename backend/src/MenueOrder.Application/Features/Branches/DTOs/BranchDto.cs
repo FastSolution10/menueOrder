@@ -15,6 +15,8 @@ public class BranchDto
     public decimal ServiceChargePercent { get; set; }
     public string? CurrencyOverride { get; set; }
     public List<OpeningHourDto> OpeningHours { get; set; } = new();
+    public int MaxOrdersPerCustomerSessionPerWindow { get; set; }
+    public int RateLimitWindowMinutes { get; set; }
     public int TableCount { get; set; }
     public int MenuItemCount { get; set; }
 }

@@ -1,0 +1,69 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h2 style="font-size:18px;">Audit Log</h2>
+      <p>Every security-relevant event for this branch, newest first.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="form-grid">
+      <div class="field">
+        <label>From</label>
+        <input class="input" type="datetime-local" [value]="fromFilter()" (input)="fromFilter.set($any($event.target).value)" />
+      </div>
+      <div class="field">
+        <label>To</label>
+        <input class="input" type="datetime-local" [value]="toFilter()" (input)="toFilter.set($any($event.target).value)" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Action <span class="hint">(optional, e.g. item_approved, payment_recorded)</span></label>
+      <input class="input" [value]="actionFilter()" (input)="actionFilter.set($any($event.target).value)" />
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="applyFilters()">Apply Filters</button>
+  </div>
+
+  @if (error()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ error() }}</p>
+    </div>
+  } @else if (loading()) {
+    <div class="skeleton" style="width:100%;height:60px;"></div>
+  } @else if (entries().length === 0) {
+    <div class="card empty-state">
+      <h3>No entries</h3>
+      <p>Nothing matches these filters yet.</p>
+    </div>
+  } @else {
+    <div class="card" style="padding:0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Table</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.id) {
+            <tr>
+              <td>{{ formatDate(entry.occurredAt) }}</td>
+              <td>{{ entry.actorName ?? entry.actorType }}</td>
+              <td>
+                <span class="badge" [class.badge-danger]="!entry.success" [class.badge-muted]="entry.success">
+                  {{ entry.action }}
+                </span>
+              </td>
+              <td>{{ entry.tableNumber ?? '—' }}</td>
+              <td>{{ entry.details ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

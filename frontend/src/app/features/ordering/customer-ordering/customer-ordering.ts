@@ -142,12 +142,25 @@ export class CustomerOrdering {
     }
     this.submitting.set(true);
     this.submitError.set(null);
+
+    if (!navigator.geolocation) {
+      this.doSubmit(null, null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => this.doSubmit(position.coords.latitude, position.coords.longitude),
+      () => this.doSubmit(null, null),
+      { timeout: 10000 },
+    );
+  }
+
+  private doSubmit(latitude: number | null, longitude: number | null): void {
     const payload = this.cart().map((line) => ({
       menuItemId: line.menuItemId,
       quantity: line.quantity,
       selectedModifierIds: line.selectedModifiers.map((m) => m.id),
     }));
-    this.orderApi.submitOrder(this.customerSessionToken(), payload).subscribe({
+    this.orderApi.submitOrder(this.customerSessionToken(), payload, latitude, longitude).subscribe({
       next: () => {
         this.submitting.set(false);
         this.cart.set([]);

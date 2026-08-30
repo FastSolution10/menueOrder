@@ -102,7 +102,9 @@ public class RestaurantsController : ControllerBase
             request.TaxRatePercent,
             request.ServiceChargePercent,
             request.CurrencyOverride,
-            request.OpeningHours);
+            request.OpeningHours,
+            request.MaxOrdersPerCustomerSessionPerWindow,
+            request.RateLimitWindowMinutes);
         var result = await _sender.Send(command, cancellationToken);
         return CreatedAtAction(nameof(BranchesController.GetById), "Branches", new { id = result.Id }, result);
     }

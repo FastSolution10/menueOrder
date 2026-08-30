@@ -43,6 +43,12 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
         builder.Property(b => b.CurrencyOverride)
             .HasMaxLength(3);
 
+        builder.Property(b => b.MaxOrdersPerCustomerSessionPerWindow)
+            .HasDefaultValue(10);
+
+        builder.Property(b => b.RateLimitWindowMinutes)
+            .HasDefaultValue(15);
+
         builder.Property(b => b.CreatedBy)
             .HasMaxLength(256);
 

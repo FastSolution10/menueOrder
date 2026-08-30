@@ -8,12 +8,13 @@ import { TableSessionMonitor } from '../../sessions/table-session-monitor/table-
 import { StaffList } from '../../staff/staff-list/staff-list';
 import { StationManagement } from '../../stations/station-management/station-management';
 import { TableList } from '../../tables/table-list/table-list';
+import { AuditLogViewer } from '../../audit-log/audit-log-viewer/audit-log-viewer';
 
-type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'approvals' | 'stations' | 'users' | 'coupons';
+type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'approvals' | 'stations' | 'users' | 'coupons' | 'audit';
 
 @Component({
   selector: 'app-branch-detail',
-  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor, ApprovalQueue, StationManagement],
+  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor, ApprovalQueue, StationManagement, AuditLogViewer],
   templateUrl: './branch-detail.html',
   styleUrl: './branch-detail.scss',
 })
@@ -43,6 +44,7 @@ export class BranchDetail {
     { id: 'stations', label: 'Stations' },
     { id: 'users', label: 'Users' },
     { id: 'coupons', label: 'Coupons & Discounts' },
+    { id: 'audit', label: 'Audit Log' },
   ];
 
   readonly hoursForm = this.fb.array(
@@ -66,6 +68,8 @@ export class BranchDetail {
     taxRatePercent: [14, [Validators.required, Validators.min(0)]],
     serviceChargePercent: [12, [Validators.required, Validators.min(0)]],
     currencyOverride: [''],
+    maxOrdersPerCustomerSessionPerWindow: [10, [Validators.required, Validators.min(1)]],
+    rateLimitWindowMinutes: [15, [Validators.required, Validators.min(1)]],
     hours: this.hoursForm,
   });
 
@@ -87,6 +91,8 @@ export class BranchDetail {
             taxRatePercent: branch.taxRatePercent,
             serviceChargePercent: branch.serviceChargePercent,
             currencyOverride: branch.currencyOverride ?? '',
+            maxOrdersPerCustomerSessionPerWindow: branch.maxOrdersPerCustomerSessionPerWindow,
+            rateLimitWindowMinutes: branch.rateLimitWindowMinutes,
           });
           if (branch.openingHours?.length) {
             this.hoursForm.patchValue(branch.openingHours);
@@ -150,6 +156,8 @@ export class BranchDetail {
       serviceChargePercent: value.serviceChargePercent,
       currencyOverride: value.currencyOverride || null,
       openingHours: value.hours,
+      maxOrdersPerCustomerSessionPerWindow: value.maxOrdersPerCustomerSessionPerWindow,
+      rateLimitWindowMinutes: value.rateLimitWindowMinutes,
     };
     const branchId = this.branchId();
     const request = branchId ? this.branchApi.update(branchId, payload) : this.branchApi.create(this.restaurantId(), payload);

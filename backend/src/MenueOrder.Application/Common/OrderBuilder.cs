@@ -16,7 +16,14 @@ public class OrderBuilder
         _context = context;
     }
 
-    public async Task<Order> BuildAsync(CustomerSession customerSession, string actorType, Guid? actorId, List<CartLineInput> lines, CancellationToken cancellationToken)
+    public async Task<Order> BuildAsync(
+        CustomerSession customerSession,
+        string actorType,
+        Guid? actorId,
+        List<CartLineInput> lines,
+        CancellationToken cancellationToken,
+        decimal? latitude = null,
+        decimal? longitude = null)
     {
         if (customerSession.Status != CustomerSessionStatus.Active || customerSession.TableSession.Status != TableSessionStatus.Active)
         {
@@ -26,6 +33,17 @@ public class OrderBuilder
         if (lines.Count == 0)
         {
             throw new ConflictException("Add at least one item before submitting an order.");
+        }
+
+        var branch = await _context.Branches.FirstOrDefaultAsync(b => b.Id == customerSession.TableSession.BranchId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Branch), customerSession.TableSession.BranchId);
+
+        // Captain's Manual Ordering is staff-verified in person — rate limiting and the geofence
+        // re-check only apply to the customer's own self-service submissions.
+        if (actorType == "Client")
+        {
+            await EnforceRateLimitAsync(customerSession.Id, branch, cancellationToken);
+            EnforceGeofence(branch, latitude, longitude, customerSession.TableSession.TableId);
         }
 
         var menuItemIds = lines.Select(l => l.MenuItemId).Distinct().ToList();
@@ -98,6 +116,63 @@ public class OrderBuilder
         await _context.SaveChangesAsync(cancellationToken);
 
         return order;
+    }
+
+    private async Task EnforceRateLimitAsync(Guid customerSessionId, Branch branch, CancellationToken cancellationToken)
+    {
+        var windowStart = DateTime.UtcNow.AddMinutes(-branch.RateLimitWindowMinutes);
+        var recentOrderCount = await _context.Orders
+            .CountAsync(o => o.CustomerSessionId == customerSessionId && o.SubmittedAt >= windowStart, cancellationToken);
+
+        if (recentOrderCount >= branch.MaxOrdersPerCustomerSessionPerWindow)
+        {
+            _context.AuditLogEntries.Add(new AuditLogEntry
+            {
+                BranchId = branch.Id,
+                Action = "rate_limit_exceeded",
+                ActorType = "Client",
+                Success = false,
+                Details = $"{recentOrderCount} orders in the last {branch.RateLimitWindowMinutes} minute(s)",
+            });
+            throw new ForbiddenException("You're submitting orders too quickly — please wait a moment and try again.");
+        }
+    }
+
+    private void EnforceGeofence(Branch branch, decimal? latitude, decimal? longitude, Guid tableId)
+    {
+        if (!branch.Latitude.HasValue || !branch.Longitude.HasValue)
+        {
+            return;
+        }
+
+        if (latitude is null || longitude is null)
+        {
+            _context.AuditLogEntries.Add(new AuditLogEntry
+            {
+                BranchId = branch.Id,
+                TableId = tableId,
+                Action = "geofence_recheck_fail",
+                ActorType = "Client",
+                Success = false,
+                Details = "location_missing",
+            });
+            throw new ForbiddenException("Please enable location to submit an order.");
+        }
+
+        var distance = GeofenceChecker.DistanceMeters(branch.Latitude.Value, branch.Longitude.Value, latitude.Value, longitude.Value);
+        if (distance > branch.GeofenceRadiusMeters)
+        {
+            _context.AuditLogEntries.Add(new AuditLogEntry
+            {
+                BranchId = branch.Id,
+                TableId = tableId,
+                Action = "geofence_recheck_fail",
+                ActorType = "Client",
+                Success = false,
+                Details = "out_of_range",
+            });
+            throw new ForbiddenException("You must be at the restaurant to order — please ask a Captain for a Manual Order.");
+        }
     }
 
     private static List<Modifier> ValidateAndResolveModifiers(MenuItem menuItem, List<Guid> selectedModifierIds)

@@ -95,6 +95,18 @@
         </div>
       </div>
 
+      <div class="form-grid">
+        <div class="field">
+          <label for="maxOrders">Max Orders per Customer <span class="hint">(per window)</span></label>
+          <input id="maxOrders" class="input" type="number" formControlName="maxOrdersPerCustomerSessionPerWindow" />
+        </div>
+        <div class="field">
+          <label for="rateWindow">Rate Limit Window (minutes)</label>
+          <input id="rateWindow" class="input" type="number" formControlName="rateLimitWindowMinutes" />
+          <span class="hint">Caps order-submission spam per customer session.</span>
+        </div>
+      </div>
+
       <div class="field">
         <label>Opening Hours <span class="hint">(optional)</span></label>
         <div formArrayName="hours">
@@ -152,6 +164,12 @@
       <app-station-management [branchId]="bid" />
     } @else {
       <div class="placeholder-panel">Save this branch first, then you can configure stations.</div>
+    }
+  } @else if (activeTab() === 'audit') {
+    @if (branchId(); as bid) {
+      <app-audit-log-viewer [branchId]="bid" />
+    } @else {
+      <div class="placeholder-panel">Save this branch first, then you can review its audit log.</div>
     }
   } @else {
     <div class="placeholder-panel">
