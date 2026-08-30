@@ -1,5 +1,5 @@
 export type ModifierSelectionType = 'RequiredSingle' | 'RequiredMulti' | 'Optional';
-export type OrderItemStatus = 'PendingApproval' | 'Approved' | 'Rejected' | 'Preparing' | 'Ready' | 'Served';
+export type OrderItemStatus = 'PendingApproval' | 'Approved' | 'Rejected' | 'Preparing' | 'Ready' | 'Served' | 'Cancelled';
 
 export interface BranchMenuModifier {
   id: string;

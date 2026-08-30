@@ -6,7 +6,9 @@ using MenueOrder.Application.Features.Approvals.Commands.ApproveOrderItem;
 using MenueOrder.Application.Features.Approvals.Commands.RejectOrderItem;
 using MenueOrder.Application.Features.Approvals.Queries.GetApprovalQueue;
 using MenueOrder.Application.Features.Orders.DTOs;
+using MenueOrder.Application.Features.Orders.Commands.CancelOrderItem;
 using MenueOrder.Application.Features.Orders.Commands.MarkOrderItemServed;
+using MenueOrder.Application.Features.Orders.Commands.ModifyOrderItemQuantity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -78,6 +80,30 @@ public class ApprovalsController : ControllerBase
     public async Task<ActionResult<OrderItemDto>> MarkServed(Guid orderItemId, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new MarkOrderItemServedCommand(orderItemId), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Changes an item's quantity — only while it's still Pending or Approved.</summary>
+    [HttpPost("api/v1/order-items/{orderItemId:guid}/quantity")]
+    [ProducesResponseType(typeof(OrderItemDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<OrderItemDto>> ModifyQuantity(Guid orderItemId, [FromBody] ModifyOrderItemQuantityRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new ModifyOrderItemQuantityCommand(orderItemId, request.Quantity), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Cancels an item — Admin-only once it's Ready/Served, and a reason is required past Approved.</summary>
+    [HttpPost("api/v1/order-items/{orderItemId:guid}/cancel")]
+    [ProducesResponseType(typeof(OrderItemDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<OrderItemDto>> Cancel(Guid orderItemId, [FromBody] CancelOrderItemRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new CancelOrderItemCommand(orderItemId, request.Reason), cancellationToken);
         return Ok(result);
     }
 }

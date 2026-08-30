@@ -87,14 +87,35 @@
               </div>
               @for (order of cs.orders; track order.id) {
                 @for (item of order.items; track item.id) {
-                  <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0 4px 12px; font-size:14px;">
-                    <span>{{ item.quantity }}× {{ item.name }}</span>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <span class="badge badge-muted">{{ item.status }}</span>
-                      @if (item.status === 'Ready') {
-                        <button type="button" class="btn btn-ghost btn-sm" [disabled]="servingId() === item.id" (click)="markServed(item)">Serve</button>
-                      }
+                  <div style="padding:4px 0 4px 12px; font-size:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <span>{{ item.quantity }}× {{ item.name }}</span>
+                      <div style="display:flex; align-items:center; gap:6px;">
+                        <span class="badge badge-muted">{{ item.status }}</span>
+                        @if (item.status === 'Ready') {
+                          <button type="button" class="btn btn-ghost btn-sm" [disabled]="servingId() === item.id" (click)="markServed(item)">Serve</button>
+                        }
+                      </div>
                     </div>
+
+                    @if (cancellingItemId() === item.id) {
+                      <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
+                        <input class="input" style="padding:6px 10px;" placeholder="Reason (required past Approved)"
+                          [value]="cancelReason()" (input)="cancelReason.set($any($event.target).value)" />
+                        <button type="button" class="btn btn-danger btn-sm" [disabled]="actioningItemId() === item.id" (click)="confirmCancel(item)">Confirm</button>
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="cancelCancel()">✕</button>
+                      </div>
+                    } @else {
+                      <div style="display:flex; gap:6px; margin-top:2px;">
+                        @if (canModifyQuantity(item)) {
+                          <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningItemId() === item.id" (click)="changeQuantity(item, -1)">−</button>
+                          <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningItemId() === item.id" (click)="changeQuantity(item, 1)">+</button>
+                        }
+                        @if (canCancel(item)) {
+                          <button type="button" class="btn btn-ghost btn-sm" [disabled]="actioningItemId() === item.id" (click)="startCancel(item)">Cancel Item</button>
+                        }
+                      </div>
+                    }
                   </div>
                 }
               }

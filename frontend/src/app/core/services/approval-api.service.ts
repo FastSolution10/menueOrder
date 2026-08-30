@@ -30,4 +30,12 @@ export class ApprovalApiService {
   markServed(orderItemId: string): Observable<OrderItem> {
     return this.http.post<OrderItem>(`${this.base}/order-items/${orderItemId}/serve`, {});
   }
+
+  modifyQuantity(orderItemId: string, quantity: number): Observable<OrderItem> {
+    return this.http.post<OrderItem>(`${this.base}/order-items/${orderItemId}/quantity`, { quantity });
+  }
+
+  cancel(orderItemId: string, reason: string | null): Observable<OrderItem> {
+    return this.http.post<OrderItem>(`${this.base}/order-items/${orderItemId}/cancel`, { reason });
+  }
 }

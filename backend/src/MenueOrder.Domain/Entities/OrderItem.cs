@@ -14,6 +14,8 @@ public class OrderItem : BaseEntity
     public int Quantity { get; set; }
 
     public OrderItemStatus Status { get; set; } = OrderItemStatus.PendingApproval;
+
+    /// <summary>Doubles as the cancellation reason once Status is Cancelled — same "why this item didn't make it" concept.</summary>
     public string? RejectionReason { get; set; }
 
     /// <summary>Snapshotted from Item.Station at approval time — the station this ticket routes to.</summary>

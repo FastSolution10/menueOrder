@@ -100,7 +100,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OccurredAt");
 
-                    b.ToTable("AuditLogEntries");
+                    b.ToTable("AuditLogEntries", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Branch", b =>
@@ -181,7 +181,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("Branches");
+                    b.ToTable("Branches", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.CustomerSession", b =>
@@ -246,7 +246,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableSessionId");
 
-                    b.ToTable("CustomerSessions");
+                    b.ToTable("CustomerSessions", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.MenuCategory", b =>
@@ -292,7 +292,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BranchId");
 
-                    b.ToTable("MenuCategories");
+                    b.ToTable("MenuCategories", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.MenuItem", b =>
@@ -361,7 +361,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StationId");
 
-                    b.ToTable("MenuItems");
+                    b.ToTable("MenuItems", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Modifier", b =>
@@ -410,7 +410,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ModifierGroupId");
 
-                    b.ToTable("Modifiers");
+                    b.ToTable("Modifiers", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.ModifierGroup", b =>
@@ -461,7 +461,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BranchId");
 
-                    b.ToTable("ModifierGroups");
+                    b.ToTable("ModifierGroups", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Order", b =>
@@ -512,7 +512,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableSessionId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.OrderItem", b =>
@@ -585,7 +585,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.OrderItemModifier", b =>
@@ -636,7 +636,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderItemId");
 
-                    b.ToTable("OrderItemModifiers");
+                    b.ToTable("OrderItemModifiers", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Restaurant", b =>
@@ -687,7 +687,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Restaurants");
+                    b.ToTable("Restaurants", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.StaffAssignment", b =>
@@ -735,7 +735,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StaffUserId");
 
-                    b.ToTable("StaffAssignments");
+                    b.ToTable("StaffAssignments", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.StaffUser", b =>
@@ -805,7 +805,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("[Phone] IS NOT NULL");
 
-                    b.ToTable("StaffUsers");
+                    b.ToTable("StaffUsers", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Station", b =>
@@ -853,7 +853,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BranchId");
 
-                    b.ToTable("Stations");
+                    b.ToTable("Stations", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Table", b =>
@@ -909,7 +909,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("BranchId", "TableNumber")
                         .IsUnique();
 
-                    b.ToTable("Tables");
+                    b.ToTable("Tables", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.TableSession", b =>
@@ -966,7 +966,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableId");
 
-                    b.ToTable("TableSessions");
+                    b.ToTable("TableSessions", (string)null);
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.Ticket", b =>
@@ -1020,7 +1020,7 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TableId");
 
-                    b.ToTable("Tickets");
+                    b.ToTable("Tickets", (string)null);
                 });
 
             modelBuilder.Entity("StaffAssignmentStation", b =>

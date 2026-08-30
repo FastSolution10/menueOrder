@@ -8,4 +8,5 @@ public enum OrderItemStatus
     Preparing,
     Ready,
     Served,
+    Cancelled,
 }

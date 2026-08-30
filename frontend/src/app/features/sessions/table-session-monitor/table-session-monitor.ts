@@ -36,6 +36,9 @@ export class TableSessionMonitor implements OnDestroy {
 
   readonly manualOrderFor = signal<{ id: string; label: string } | null>(null);
   readonly servingId = signal<string | null>(null);
+  readonly actioningItemId = signal<string | null>(null);
+  readonly cancellingItemId = signal<string | null>(null);
+  readonly cancelReason = signal('');
 
   constructor() {
     effect(() => {
@@ -148,5 +151,67 @@ export class TableSessionMonitor implements OnDestroy {
       },
       error: () => this.servingId.set(null),
     });
+  }
+
+  canModifyQuantity(item: OrderItem): boolean {
+    return item.status === 'PendingApproval' || item.status === 'Approved';
+  }
+
+  canCancel(item: OrderItem): boolean {
+    return item.status !== 'Rejected' && item.status !== 'Cancelled';
+  }
+
+  changeQuantity(item: OrderItem, delta: number): void {
+    const newQuantity = item.quantity + delta;
+    if (newQuantity < 1) {
+      return;
+    }
+    this.actioningItemId.set(item.id);
+    this.approvalApi.modifyQuantity(item.id, newQuantity).subscribe({
+      next: () => {
+        this.actioningItemId.set(null);
+        this.refreshDetail();
+      },
+      error: (err) => {
+        this.actioningItemId.set(null);
+        alert(err.error?.title ?? 'Could not change the quantity.');
+      },
+    });
+  }
+
+  startCancel(item: OrderItem): void {
+    this.cancellingItemId.set(item.id);
+    this.cancelReason.set('');
+  }
+
+  cancelCancel(): void {
+    this.cancellingItemId.set(null);
+  }
+
+  confirmCancel(item: OrderItem): void {
+    const reasonNeeded = item.status !== 'PendingApproval' && item.status !== 'Approved';
+    if (reasonNeeded && !this.cancelReason().trim()) {
+      alert('A reason is required to cancel an item that is already being prepared or later.');
+      return;
+    }
+    this.actioningItemId.set(item.id);
+    this.approvalApi.cancel(item.id, this.cancelReason().trim() || null).subscribe({
+      next: () => {
+        this.actioningItemId.set(null);
+        this.cancellingItemId.set(null);
+        this.refreshDetail();
+      },
+      error: (err) => {
+        this.actioningItemId.set(null);
+        alert(err.error?.title ?? 'Could not cancel this item.');
+      },
+    });
+  }
+
+  private refreshDetail(): void {
+    const selected = this.selectedSessionId();
+    if (selected) {
+      this.loadDetail(selected);
+    }
   }
 }
