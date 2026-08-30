@@ -1,12 +1,13 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { ScanResult } from '../../../core/models/table-session.model';
 import { SessionApiService } from '../../../core/services/session-api.service';
+import { CustomerOrdering } from '../../ordering/customer-ordering/customer-ordering';
 
 type ScanPhase = 'checking' | 'choice' | 'error' | 'success';
 
 @Component({
   selector: 'app-scan-landing',
-  imports: [],
+  imports: [CustomerOrdering],
   templateUrl: './scan-landing.html',
   styleUrl: './scan-landing.scss',
 })

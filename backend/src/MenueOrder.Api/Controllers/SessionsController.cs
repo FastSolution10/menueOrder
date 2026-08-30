@@ -1,5 +1,7 @@
 using MediatR;
 using MenueOrder.Api.Contracts;
+using MenueOrder.Application.Features.Orders.DTOs;
+using MenueOrder.Application.Features.Orders.Queries.GetMyOrders;
 using MenueOrder.Application.Features.Sessions.DTOs;
 using MenueOrder.Application.Features.Sessions.Commands.ScanTable;
 using MenueOrder.Application.Features.Sessions.Queries.GetCustomerSession;
@@ -40,6 +42,16 @@ public class SessionsController : ControllerBase
     public async Task<ActionResult<ScanResultDto>> GetCustomerSession(string token, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new GetCustomerSessionQuery(token), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>The "My Orders" list — every order this customer session has submitted, newest first.</summary>
+    [HttpGet("customer-sessions/{token}/orders")]
+    [ProducesResponseType(typeof(List<OrderDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<OrderDto>>> GetMyOrders(string token, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetMyOrdersQuery(token), cancellationToken);
         return Ok(result);
     }
 }

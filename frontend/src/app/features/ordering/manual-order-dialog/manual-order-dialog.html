@@ -1,0 +1,63 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="card">
+      <div class="page-header" style="margin-bottom:12px;">
+        <div>
+          <h1 style="font-size:20px;">Manual Order — Session {{ customerSessionLabel() }}</h1>
+          <p>Pick items on the customer's behalf.</p>
+        </div>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      @if (loadingMenu()) {
+        <p class="hint">Loading menu…</p>
+      } @else if (!menu() || menu()!.categories.length === 0) {
+        <p class="hint">No items available right now.</p>
+      } @else {
+        @for (category of menu()!.categories; track category.id) {
+          <strong style="display:block; margin: 12px 0 6px;">{{ category.name }}</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            @for (item of category.items; track item.id) {
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openItem(item)">
+                {{ item.name }} — {{ item.price | number: '1.2-2' }}
+              </button>
+            }
+          </div>
+        }
+      }
+
+      @if (cart().length > 0) {
+        <div style="margin-top:16px; border-top:1px solid var(--color-surface-secondary); padding-top:12px;">
+          <strong>Cart</strong>
+          @for (line of cart(); track $index) {
+            <div style="display:flex; justify-content:space-between; padding:6px 0;">
+              <span>{{ line.quantity }}× {{ line.name }}</span>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span>{{ lineTotal(line) | number: '1.2-2' }}</span>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="removeLine($index)">✕</button>
+              </div>
+            </div>
+          }
+          <div style="display:flex; justify-content:space-between; margin-top:8px;">
+            <strong>Subtotal</strong>
+            <strong>{{ cartTotal() | number: '1.2-2' }}</strong>
+          </div>
+        </div>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="cart().length === 0 || submitting()" (click)="submit()">
+          {{ submitting() ? 'Submitting…' : 'Submit Order' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (selectedItem(); as item) {
+  <app-item-detail-dialog [item]="item" (closed)="closeItem()" (added)="addToCart($event)" />
+}

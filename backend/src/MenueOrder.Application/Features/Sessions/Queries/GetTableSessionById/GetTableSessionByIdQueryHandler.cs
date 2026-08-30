@@ -27,6 +27,14 @@ public class GetTableSessionByIdQueryHandler : IRequestHandler<GetTableSessionBy
         SessionExpiry.ExpireIfStale(session, DateTime.UtcNow);
         await _context.SaveChangesAsync(cancellationToken);
 
+        var customerSessionIds = session.CustomerSessions.Select(cs => cs.Id).ToList();
+        var orders = await _context.Orders.AsNoTracking()
+            .Include(o => o.Items).ThenInclude(i => i.Modifiers)
+            .Where(o => customerSessionIds.Contains(o.CustomerSessionId))
+            .OrderByDescending(o => o.SubmittedAt)
+            .ToListAsync(cancellationToken);
+        var ordersByCustomerSession = orders.ToLookup(o => o.CustomerSessionId);
+
         return new TableSessionDetailDto
         {
             Id = session.Id,
@@ -43,6 +51,7 @@ public class GetTableSessionByIdQueryHandler : IRequestHandler<GetTableSessionBy
                     IsManual = cs.IsManual,
                     Status = cs.Status.ToString(),
                     LastActivityAt = cs.LastActivityAt,
+                    Orders = ordersByCustomerSession[cs.Id].Select(OrderResultMapper.ToOrderDto).ToList(),
                 })
                 .ToList(),
         };

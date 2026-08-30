@@ -3,12 +3,13 @@ import { TableSessionDetail, TableSessionSummary } from '../../../core/models/ta
 import { SessionApiService } from '../../../core/services/session-api.service';
 import { TableApiService } from '../../../core/services/table-api.service';
 import { RestaurantTable } from '../../../core/models/table.model';
+import { ManualOrderDialog } from '../../ordering/manual-order-dialog/manual-order-dialog';
 
 const POLL_INTERVAL_MS = 15000;
 
 @Component({
   selector: 'app-table-session-monitor',
-  imports: [],
+  imports: [ManualOrderDialog],
   templateUrl: './table-session-monitor.html',
   styleUrl: './table-session-monitor.scss',
 })
@@ -29,6 +30,8 @@ export class TableSessionMonitor implements OnDestroy {
   readonly availableTables = signal<RestaurantTable[]>([]);
   readonly startingManualFor = signal<string | null>(null);
   readonly manualResultLabel = signal<string | null>(null);
+
+  readonly manualOrderFor = signal<{ id: string; label: string } | null>(null);
 
   constructor() {
     effect(() => {
@@ -111,5 +114,21 @@ export class TableSessionMonitor implements OnDestroy {
       },
       error: () => this.startingManualFor.set(null),
     });
+  }
+
+  openManualOrder(customerSessionId: string, label: string): void {
+    this.manualOrderFor.set({ id: customerSessionId, label });
+  }
+
+  closeManualOrder(): void {
+    this.manualOrderFor.set(null);
+  }
+
+  onManualOrderSubmitted(): void {
+    this.manualOrderFor.set(null);
+    const selected = this.selectedSessionId();
+    if (selected) {
+      this.loadDetail(selected);
+    }
   }
 }

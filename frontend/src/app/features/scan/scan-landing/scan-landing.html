@@ -20,10 +20,6 @@
       <p class="hint">Ask a member of staff to place a Manual Order for you.</p>
     </div>
   } @else if (phase() === 'success' && result(); as r) {
-    <div class="scan-card">
-      <h2>You're in — Table {{ r.tableNumber }}</h2>
-      <p>{{ r.branchName }} · Session {{ r.customerSessionLabel }}</p>
-      <p class="hint">Menu browsing and ordering are coming in the next update.</p>
-    </div>
+    <app-customer-ordering [branchId]="r.branchId" [customerSessionToken]="r.customerSessionToken" [tableNumber]="r.tableNumber" />
   }
 </div>

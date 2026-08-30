@@ -1,0 +1,103 @@
+<div class="ordering-page">
+  <div class="ordering-header">
+    <strong>Table {{ tableNumber() }}</strong>
+    <span class="hint">{{ menu()?.branchName }}</span>
+  </div>
+
+  <div class="tabs" style="margin: 0 var(--space-standard) var(--space-standard);">
+    <button type="button" class="tab" [class.is-active]="tab() === 'menu'" (click)="setTab('menu')">Menu</button>
+    <button type="button" class="tab" [class.is-active]="tab() === 'cart'" (click)="setTab('cart')">
+      Cart @if (cartCount() > 0) { ({{ cartCount() }}) }
+    </button>
+    <button type="button" class="tab" [class.is-active]="tab() === 'orders'" (click)="setTab('orders')">My Orders</button>
+  </div>
+
+  <div class="ordering-body">
+    @if (tab() === 'menu') {
+      @if (loadingMenu()) {
+        <p class="hint">Loading menu…</p>
+      } @else if (!menu() || menu()!.categories.length === 0) {
+        <p class="hint">No items available right now.</p>
+      } @else {
+        @for (category of menu()!.categories; track category.id) {
+          <h3 style="margin: var(--space-standard) 0 8px;">{{ category.name }}</h3>
+          <div class="item-grid">
+            @for (item of category.items; track item.id) {
+              <button type="button" class="card item-card" (click)="openItem(item)">
+                @if (item.photoUrl) {
+                  <img [src]="item.photoUrl" alt="" />
+                }
+                <div class="item-card-body">
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ item.price | number: '1.2-2' }}</span>
+                </div>
+              </button>
+            }
+          </div>
+        }
+      }
+    } @else if (tab() === 'cart') {
+      @if (cart().length === 0) {
+        <p class="hint">Your cart is empty. Browse the menu to add items.</p>
+      } @else {
+        @for (line of cart(); track $index) {
+          <div class="card cart-line">
+            <div>
+              <strong>{{ line.name }}</strong>
+              @if (line.selectedModifiers.length > 0) {
+                <div class="hint">{{ modifierNames(line) }}</div>
+              }
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="decrementLine($index)">−</button>
+              <span>{{ line.quantity }}</span>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="incrementLine($index)">+</button>
+              <strong style="min-width:64px; text-align:right;">{{ lineTotal(line) | number: '1.2-2' }}</strong>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="removeLine($index)">✕</button>
+            </div>
+          </div>
+        }
+
+        @if (submitError()) {
+          <p class="error">{{ submitError() }}</p>
+        }
+
+        <div class="cart-footer">
+          <strong>Subtotal: {{ cartTotal() | number: '1.2-2' }}</strong>
+          <button type="button" class="btn btn-primary" [disabled]="submitting()" (click)="submitOrder()">
+            {{ submitting() ? 'Submitting…' : 'Submit Order' }}
+          </button>
+        </div>
+      }
+    } @else {
+      @if (loadingOrders()) {
+        <p class="hint">Loading your orders…</p>
+      } @else if (myOrders().length === 0) {
+        <p class="hint">You haven't submitted any orders yet.</p>
+      } @else {
+        @for (order of myOrders(); track order.id) {
+          <div class="card" style="margin-bottom:12px;">
+            @for (item of order.items; track item.id) {
+              <div class="order-item-row">
+                <span>{{ item.quantity }}× {{ item.name }}</span>
+                <span class="badge"
+                  [class.badge-success]="item.status === 'Approved' || item.status === 'Ready' || item.status === 'Served'"
+                  [class.badge-danger]="item.status === 'Rejected'"
+                  [class.badge-muted]="item.status === 'PendingApproval' || item.status === 'Preparing'">
+                  {{ item.status }}
+                </span>
+              </div>
+              @if (item.rejectionReason) {
+                <div class="hint">Reason: {{ item.rejectionReason }}</div>
+              }
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+
+  @if (selectedItem(); as item) {
+    <app-item-detail-dialog [item]="item" (closed)="closeItem()" (added)="addToCart($event)" />
+  }
+</div>

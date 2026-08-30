@@ -1,0 +1,61 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="card">
+      <div class="page-header" style="margin-bottom:12px;">
+        <div>
+          <h1 style="font-size:20px;">{{ item().name }}</h1>
+          @if (item().description) {
+            <p>{{ item().description }}</p>
+          }
+        </div>
+      </div>
+
+      @if (item().photoUrl) {
+        <img [src]="item().photoUrl" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:12px;" />
+      }
+
+      @if (error()) {
+        <div class="field">
+          <span class="error">{{ error() }}</span>
+        </div>
+      }
+
+      @for (group of item().modifierGroups; track group.id) {
+        <div class="field">
+          <label>
+            {{ group.name }}
+            @if (group.selectionType !== 'Optional') {
+              <span class="hint">(required)</span>
+            }
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            @for (modifier of group.modifiers; track modifier.id) {
+              <button type="button" class="btn btn-sm"
+                [class.btn-primary]="isSelected(group.id, modifier.id)"
+                [class.btn-secondary]="!isSelected(group.id, modifier.id)"
+                (click)="group.selectionType === 'RequiredSingle' ? selectSingle(group.id, modifier.id) : toggleMulti(group, modifier.id)">
+                {{ modifier.name }} @if (modifier.priceAdjustment) { <span>(+{{ modifier.priceAdjustment | number: '1.2-2' }})</span> }
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="field">
+        <label>Quantity</label>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="decrementQty()">−</button>
+          <span style="min-width:24px; text-align:center;">{{ quantity() }}</span>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="incrementQty()">+</button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="addToCart()">
+          Add to Cart — {{ total() | number: '1.2-2' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

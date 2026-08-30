@@ -1,4 +1,7 @@
 using MediatR;
+using MenueOrder.Api.Contracts;
+using MenueOrder.Application.Features.Orders.DTOs;
+using MenueOrder.Application.Features.Orders.Commands.SubmitManualOrder;
 using MenueOrder.Application.Features.Sessions.DTOs;
 using MenueOrder.Application.Features.Sessions.Commands.CreateManualCustomerSession;
 using MenueOrder.Application.Features.Sessions.Queries.GetTableSessionById;
@@ -47,6 +50,18 @@ public class TableSessionsController : ControllerBase
     public async Task<ActionResult<ScanResultDto>> CreateManualSession(Guid branchId, Guid tableId, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new CreateManualCustomerSessionCommand(tableId), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Captain submits an order on behalf of one customer session (Manual Ordering).</summary>
+    [HttpPost("api/v1/customer-sessions/{customerSessionId:guid}/manual-order")]
+    [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<OrderDto>> SubmitManualOrder(Guid customerSessionId, [FromBody] SubmitManualOrderRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new SubmitManualOrderCommand(customerSessionId, request.Lines), cancellationToken);
         return Ok(result);
     }
 }

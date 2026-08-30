@@ -25,6 +25,9 @@ public class AppDbContext : DbContext, IApplicationDbContext
     public DbSet<TableSession> TableSessions => Set<TableSession>();
     public DbSet<CustomerSession> CustomerSessions => Set<CustomerSession>();
     public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<OrderItemModifier> OrderItemModifiers => Set<OrderItemModifier>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

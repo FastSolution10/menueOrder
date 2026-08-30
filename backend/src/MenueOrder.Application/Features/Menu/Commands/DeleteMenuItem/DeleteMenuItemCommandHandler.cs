@@ -4,16 +4,19 @@ using MenueOrder.Domain.Entities;
 using MenueOrder.Domain.Enums;
 using MenueOrder.Domain.Exceptions;
 using MenueOrder.Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace MenueOrder.Application.Features.Menu.Commands.DeleteMenuItem;
 
 public class DeleteMenuItemCommandHandler : IRequestHandler<DeleteMenuItemCommand>
 {
+    private readonly IApplicationDbContext _context;
     private readonly IRepository<MenuItem> _itemRepository;
     private readonly ICurrentUser _currentUser;
 
-    public DeleteMenuItemCommandHandler(IRepository<MenuItem> itemRepository, ICurrentUser currentUser)
+    public DeleteMenuItemCommandHandler(IApplicationDbContext context, IRepository<MenuItem> itemRepository, ICurrentUser currentUser)
     {
+        _context = context;
         _itemRepository = itemRepository;
         _currentUser = currentUser;
     }
@@ -26,6 +29,12 @@ public class DeleteMenuItemCommandHandler : IRequestHandler<DeleteMenuItemComman
         if (!_currentUser.HasRole(Role.Owner) && !_currentUser.HasRoleForBranch(Role.Admin, item.BranchId))
         {
             throw new ForbiddenException("You can only manage the menu for branches you manage.");
+        }
+
+        var hasBeenOrdered = await _context.OrderItems.AnyAsync(oi => oi.MenuItemId == item.Id, cancellationToken);
+        if (hasBeenOrdered)
+        {
+            throw new ConflictException("This item has order history and can't be deleted — mark it Unavailable instead.");
         }
 
         _itemRepository.Remove(item);

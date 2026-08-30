@@ -1,3 +1,5 @@
+import { Order } from './order.model';
+
 export type TableSessionStatus = 'Active' | 'BillRequested' | 'Paid' | 'Closed';
 export type CustomerSessionStatus = 'Active' | 'Expired';
 
@@ -16,6 +18,7 @@ export interface CustomerSessionInfo {
   isManual: boolean;
   status: CustomerSessionStatus;
   lastActivityAt: string;
+  orders: Order[];
 }
 
 export interface TableSessionDetail {

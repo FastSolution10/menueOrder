@@ -68,19 +68,33 @@
             <button type="button" class="btn btn-ghost btn-sm" (click)="closeDetail()">✕</button>
           </div>
           @for (cs of detail()!.customerSessions; track cs.id) {
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--color-surface-secondary);">
-              <div>
-                <strong>Session {{ cs.label }}</strong>
-                @if (cs.isManual) {
-                  <span class="badge badge-muted" style="margin-left:6px;">Manual</span>
-                }
+            <div style="padding:8px 0; border-bottom:1px solid var(--color-surface-secondary);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <strong>Session {{ cs.label }}</strong>
+                  @if (cs.isManual) {
+                    <span class="badge badge-muted" style="margin-left:6px;">Manual</span>
+                  }
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="badge" [class.badge-success]="cs.status === 'Active'" [class.badge-danger]="cs.status === 'Expired'">
+                    {{ cs.status }}
+                  </span>
+                  @if (cs.status === 'Active') {
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="openManualOrder(cs.id, cs.label)">Place Order</button>
+                  }
+                </div>
               </div>
-              <span class="badge" [class.badge-success]="cs.status === 'Active'" [class.badge-danger]="cs.status === 'Expired'">
-                {{ cs.status }}
-              </span>
+              @for (order of cs.orders; track order.id) {
+                @for (item of order.items; track item.id) {
+                  <div style="display:flex; justify-content:space-between; padding:4px 0 4px 12px; font-size:14px;">
+                    <span>{{ item.quantity }}× {{ item.name }}</span>
+                    <span class="badge badge-muted">{{ item.status }}</span>
+                  </div>
+                }
+              }
             </div>
           }
-          <p class="hint" style="margin-top:12px;">Cart and order details arrive with the next update.</p>
         }
 
         <div style="margin-top:24px;">
@@ -100,5 +114,14 @@
         </div>
       </div>
     </div>
+  }
+
+  @if (manualOrderFor(); as target) {
+    <app-manual-order-dialog
+      [branchId]="branchId()"
+      [customerSessionId]="target.id"
+      [customerSessionLabel]="target.label"
+      (closed)="closeManualOrder()"
+      (submitted)="onManualOrderSubmitted()" />
   }
 </div>

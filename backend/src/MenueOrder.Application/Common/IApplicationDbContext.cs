@@ -18,6 +18,9 @@ public interface IApplicationDbContext
     DbSet<TableSession> TableSessions { get; }
     DbSet<CustomerSession> CustomerSessions { get; }
     DbSet<AuditLogEntry> AuditLogEntries { get; }
+    DbSet<Order> Orders { get; }
+    DbSet<OrderItem> OrderItems { get; }
+    DbSet<OrderItemModifier> OrderItemModifiers { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
