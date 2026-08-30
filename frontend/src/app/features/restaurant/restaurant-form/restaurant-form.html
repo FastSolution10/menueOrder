@@ -1,0 +1,74 @@
+<div class="page page--narrow">
+  <div class="page-header">
+    <div>
+      <h1>{{ isEditMode() ? 'Restaurant Profile' : 'Add Restaurant' }}</h1>
+      <p>
+        @if (isEditMode()) {
+          Update this restaurant's name and branding.
+        } @else {
+          Register a new restaurant on the platform — you'll add its branches next.
+        }
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card">
+      <div class="skeleton" style="width:60%;height:20px;margin-bottom:16px;"></div>
+      <div class="skeleton" style="width:100%;height:44px;margin-bottom:16px;border-radius:9999px;"></div>
+      <div class="skeleton" style="width:100%;height:44px;border-radius:9999px;"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ loadError() }}</p>
+    </div>
+  } @else {
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+      @if (submitError()) {
+        <div class="field">
+          <span class="error">{{ submitError() }}</span>
+        </div>
+      }
+
+      <div class="field">
+        <label for="name">Restaurant Name</label>
+        <input id="name" class="input" formControlName="name" placeholder="e.g. Cairo Grill House"
+          [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+        @if (form.controls.name.invalid && form.controls.name.touched) {
+          <span class="error">Restaurant name is required.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="legalName">Legal Name <span class="hint">(optional)</span></label>
+        <input id="legalName" class="input" formControlName="legalName" placeholder="e.g. Cairo Grill House LLC" />
+      </div>
+
+      <div class="field">
+        <label for="logo">Logo</label>
+        <input id="logo" class="input" type="file" accept="image/*" (change)="onLogoSelected($event)" />
+        @if (logoPreview(); as preview) {
+          <img [src]="preview" alt="Logo preview" style="width:64px;height:64px;border-radius:12px;object-fit:cover;margin-top:8px;" />
+        }
+      </div>
+
+      <div class="field">
+        <label for="currency">Default Currency</label>
+        <select id="currency" class="input" formControlName="defaultCurrency">
+          @for (currency of currencies; track currency) {
+            <option [value]="currency">{{ currency }}</option>
+          }
+        </select>
+        <span class="hint">Branches can override this individually later.</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : isEditMode() ? 'Save Changes' : 'Create Restaurant' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

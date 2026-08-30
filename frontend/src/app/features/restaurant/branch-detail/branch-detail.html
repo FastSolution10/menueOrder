@@ -1,0 +1,133 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ isEditMode() ? 'Branch Settings' : 'Add Branch' }}</h1>
+      <p>Configure where this branch is, how it's taxed, and the radius customers must be within to order.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card">
+      <div class="skeleton" style="width:40%;height:20px;margin-bottom:16px;"></div>
+      <div class="skeleton" style="width:100%;height:44px;margin-bottom:16px;border-radius:9999px;"></div>
+      <div class="skeleton" style="width:100%;height:44px;border-radius:9999px;"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ loadError() }}</p>
+    </div>
+  } @else {
+
+  <div class="tabs">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" class="tab" [class.is-active]="activeTab() === tab.id" (click)="setTab(tab.id)">
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  @if (activeTab() === 'settings') {
+    <form class="card" [formGroup]="form" (ngSubmit)="save()">
+      @if (submitError()) {
+        <div class="field">
+          <span class="error">{{ submitError() }}</span>
+        </div>
+      }
+      <div class="form-grid">
+        <div class="field">
+          <label for="name">Branch Name</label>
+          <input id="name" class="input" formControlName="name"
+            [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" class="input" formControlName="city"
+            [class.is-invalid]="form.controls.city.invalid && form.controls.city.touched" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address">Address</label>
+        <input id="address" class="input" formControlName="address"
+          [class.is-invalid]="form.controls.address.invalid && form.controls.address.touched" />
+      </div>
+
+      <div class="field">
+        <label>Location <span class="hint">used for the customer geofence check</span></label>
+        <div class="form-grid">
+          <input class="input" type="number" step="0.000001" formControlName="latitude" placeholder="Latitude" />
+          <input class="input" type="number" step="0.000001" formControlName="longitude" placeholder="Longitude" />
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;width:fit-content;"
+          [disabled]="locating()" (click)="useCurrentLocation()">
+          {{ locating() ? 'Locating…' : 'Use Current Location' }}
+        </button>
+        @if (locationError()) {
+          <span class="error">{{ locationError() }}</span>
+        }
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="radius">Geofence Radius (meters)</label>
+          <input id="radius" class="input" type="number" formControlName="geofenceRadiusMeters" />
+          <span class="hint">Customers outside this radius can't self-order.</span>
+        </div>
+        <div class="field">
+          <label for="currencyOverride">Currency Override <span class="hint">(optional)</span></label>
+          <select id="currencyOverride" class="input" formControlName="currencyOverride">
+            @for (currency of currencies; track currency) {
+              <option [value]="currency">{{ currency || 'Use restaurant default' }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="tax">Tax Rate (%)</label>
+          <input id="tax" class="input" type="number" step="0.1" formControlName="taxRatePercent" />
+        </div>
+        <div class="field">
+          <label for="service">Service Charge (%)</label>
+          <input id="service" class="input" type="number" step="0.1" formControlName="serviceChargePercent" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Opening Hours <span class="hint">(optional)</span></label>
+        <div formArrayName="hours">
+          @for (day of hoursControls; track $index) {
+            <div [formGroupName]="$index"
+              style="display:grid;grid-template-columns:110px 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:6px;">
+              <span>{{ day.controls.day.value }}</span>
+              <input class="input" type="time" formControlName="open" />
+              <input class="input" type="time" formControlName="close" />
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px;">
+                <input type="checkbox" formControlName="closed" /> Closed
+              </label>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+      </div>
+    </form>
+  } @else if (activeTab() === 'users') {
+    @if (branchId(); as bid) {
+      <app-staff-list [restaurantId]="restaurantId()" [branchId]="bid" />
+    } @else {
+      <div class="placeholder-panel">Save this branch first, then you can add staff to it.</div>
+    }
+  } @else {
+    <div class="placeholder-panel">
+      This is where {{ activeTab() }} for this branch will live — coming in a later feature.
+    </div>
+  }
+
+  }
+</div>

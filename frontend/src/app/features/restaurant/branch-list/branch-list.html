@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <a routerLink="/restaurants" class="hint" style="text-decoration:none;">← All Restaurants</a>
+      <h1>{{ restaurant()?.name ?? 'Branches' }}</h1>
+      <p>All branches for this restaurant.</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a class="btn btn-secondary" [routerLink]="['/restaurants', restaurantId(), 'owner-setup']">Set Up Owner Login</a>
+      <a class="btn btn-secondary" [routerLink]="['/restaurants', restaurantId(), 'staff']">
+        <span class="icon"><iconify-icon icon="lucide:users"></iconify-icon></span>
+        <span>Staff</span>
+      </a>
+      <a class="btn btn-primary" [routerLink]="['/restaurants', restaurantId(), 'branches', 'new']">
+        <span class="icon"><iconify-icon icon="lucide:plus"></iconify-icon></span>
+        <span>Add Branch</span>
+      </a>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card" style="padding:0;">
+      @for (row of [1, 2, 3]; track row) {
+        <div class="skeleton-row">
+          <div class="skeleton" style="width:35%;height:16px;"></div>
+          <div class="skeleton" style="width:25%;height:16px;"></div>
+          <div class="skeleton" style="width:10%;height:16px;"></div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="load(restaurantId())">Retry</button>
+    </div>
+  } @else if (branches().length === 0) {
+    <div class="card empty-state">
+      <h3>No branches yet</h3>
+      <p>Add your first branch to start generating table QR codes and building your menu.</p>
+      <a class="btn btn-primary" [routerLink]="['/restaurants', restaurantId(), 'branches', 'new']">+ Add Branch</a>
+    </div>
+  } @else {
+    <div class="card" style="padding:0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Status</th>
+            <th>Tables</th>
+            <th>Menu Items</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (branch of branches(); track branch.id) {
+            <tr (click)="openBranch(branch)" style="cursor:pointer;">
+              <td><strong>{{ branch.name }}</strong></td>
+              <td>{{ branch.address }}, {{ branch.city }}</td>
+              <td>
+                <span class="badge" [class.badge-success]="branch.status === 'Active'">
+                  {{ branch.status }}
+                </span>
+              </td>
+              <td>{{ branch.tableCount }}</td>
+              <td>{{ branch.menuItemCount }}</td>
+              <td style="text-align:right;">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openBranch(branch)">Edit</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="toggleStatus(branch, $event)">
+                  {{ branch.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

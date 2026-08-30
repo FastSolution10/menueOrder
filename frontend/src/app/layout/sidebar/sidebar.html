@@ -1,0 +1,20 @@
+<aside class="sidebar">
+  <div class="sidebar__brand">
+    <div class="sidebar__brand-mark">
+      <iconify-icon icon="lucide:utensils"></iconify-icon>
+    </div>
+    <div class="sidebar__brand-text">
+      <span class="sidebar__brand-name">MenuOrder</span>
+      <span class="sidebar__brand-tag">Super Admin</span>
+    </div>
+  </div>
+
+  <nav class="sidebar__nav">
+    @for (item of navItems; track item.link) {
+      <a class="sidebar__nav-item" [routerLink]="item.link" routerLinkActive="is-active">
+        <span class="icon"><iconify-icon [attr.icon]="item.icon"></iconify-icon></span>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+</aside>

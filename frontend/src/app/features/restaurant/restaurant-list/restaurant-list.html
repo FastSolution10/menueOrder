@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Restaurants</h1>
+      <p>Every restaurant on the platform and its branches.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/restaurants/new">
+      <span class="icon"><iconify-icon icon="lucide:plus"></iconify-icon></span>
+      <span>Add Restaurant</span>
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="card" style="padding:0;">
+      @for (row of [1, 2, 3]; track row) {
+        <div class="skeleton-row">
+          <div class="skeleton" style="width:40%;height:16px;"></div>
+          <div class="skeleton" style="width:15%;height:16px;"></div>
+          <div class="skeleton" style="width:15%;height:16px;"></div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="card empty-state">
+      <h3>Something went wrong</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="load()">Retry</button>
+    </div>
+  } @else if (restaurants().length === 0) {
+    <div class="card empty-state">
+      <h3>No restaurants yet</h3>
+      <p>Add the first restaurant to start setting up its branches.</p>
+      <a class="btn btn-primary" routerLink="/restaurants/new">+ Add Restaurant</a>
+    </div>
+  } @else {
+    <div class="card" style="padding:0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Currency</th>
+            <th>Branches</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (restaurant of restaurants(); track restaurant.id) {
+            <tr (click)="openBranches(restaurant)" style="cursor:pointer;">
+              <td><strong>{{ restaurant.name }}</strong></td>
+              <td>{{ restaurant.defaultCurrency }}</td>
+              <td>{{ restaurant.branchCount }}</td>
+              <td style="text-align:right;" (click)="$event.stopPropagation()">
+                <a class="btn btn-secondary btn-sm" [routerLink]="['/restaurants', restaurant.id, 'edit']">Edit</a>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="openBranches(restaurant)">Open</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

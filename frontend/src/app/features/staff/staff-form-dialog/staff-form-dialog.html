@@ -1,0 +1,102 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="page-header" style="margin-bottom:16px;">
+        <div>
+          <h1 style="font-size:20px;">{{ isEditMode() ? 'Edit User' : 'Add User' }}</h1>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="field">
+          <span class="error">{{ error() }}</span>
+        </div>
+      }
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" class="input" formControlName="name" [readonly]="isEditMode()"
+          [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="email">Email <span class="hint">(optional)</span></label>
+          <input id="email" class="input" type="email" formControlName="email" [readonly]="isEditMode()" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="hint">(optional)</span></label>
+          <input id="phone" class="input" formControlName="phone" [readonly]="isEditMode()" />
+        </div>
+      </div>
+      @if (isEditMode()) {
+        <p class="hint" style="margin:-8px 0 16px;">Name/contact can't be changed here — only role, branches, and stations.</p>
+      }
+
+      <div class="field">
+        <label for="role">Role</label>
+        <select id="role" class="input" formControlName="role" (change)="onRoleChange()">
+          @if (canAssignAdmin()) {
+            <option value="Admin">Admin</option>
+          }
+          <option value="Captain">Captain</option>
+          <option value="Kitchen">Kitchen</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>{{ isSingleBranchRole() ? 'Branch' : 'Branch(es)' }}</label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          @for (branch of branches(); track branch.id) {
+            <button type="button" class="btn btn-sm"
+              [class.btn-primary]="selectedBranchIds().includes(branch.id)"
+              [class.btn-secondary]="!selectedBranchIds().includes(branch.id)"
+              (click)="toggleBranch(branch.id)">
+              {{ branch.name }}
+            </button>
+          }
+        </div>
+        @if (selectedBranchIds().length === 0) {
+          <span class="hint">Select at least one branch.</span>
+        }
+      </div>
+
+      @if (isKitchen()) {
+        <div class="field">
+          <label>Station(s)</label>
+          @if (!selectedBranchIds()[0]) {
+            <span class="hint">Select a branch first.</span>
+          } @else if (loadingStations()) {
+            <span class="hint">Loading stations…</span>
+          } @else {
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              @for (station of stations(); track station.id) {
+                <button type="button" class="btn btn-sm"
+                  [class.btn-primary]="selectedStationIds().includes(station.id)"
+                  [class.btn-secondary]="!selectedStationIds().includes(station.id)"
+                  (click)="toggleStation(station.id)">
+                  {{ station.name }}
+                </button>
+              }
+              @if (stations().length === 0) {
+                <span class="hint">No stations yet for this branch.</span>
+              }
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input class="input" placeholder="New station name" [value]="newStationName()"
+                (input)="newStationName.set($any($event.target).value)" />
+              <button type="button" class="btn btn-secondary btn-sm" (click)="addStation()">+ Add</button>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

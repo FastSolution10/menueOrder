@@ -1,0 +1,15 @@
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\bin\Debug\net8.0\MenueOrder.Application.deps.json
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\bin\Debug\net8.0\MenueOrder.Application.dll
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\bin\Debug\net8.0\MenueOrder.Application.pdb
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\bin\Debug\net8.0\MenueOrder.Domain.dll
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\bin\Debug\net8.0\MenueOrder.Domain.pdb
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrder.Application.csproj.AssemblyReference.cache
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrder.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrder.Application.AssemblyInfoInputs.cache
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrder.Application.AssemblyInfo.cs
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrder.Application.csproj.CoreCompileInputs.cache
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrd.33F2BA1E.Up2Date
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrder.Application.dll
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\refint\MenueOrder.Application.dll
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\MenueOrder.Application.pdb
+C:\Users\SirAm\source\repos\MenueOrder\backend\src\MenueOrder.Application\obj\Debug\net8.0\ref\MenueOrder.Application.dll

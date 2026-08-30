@@ -1,0 +1,16 @@
+<div class="page page--narrow">
+  <div class="page-header">
+    <div>
+      <h1>Welcome, {{ user()?.name }}</h1>
+      <p>Signed in as {{ primaryRole() }}.</p>
+    </div>
+  </div>
+
+  <div class="placeholder-panel">
+    The {{ primaryRole() }} view (approvals, ticket queue, etc.) lands in a later feature — this confirms your login works.
+  </div>
+
+  <div class="form-actions" style="justify-content:flex-start;">
+    <button type="button" class="btn btn-secondary" (click)="logout()">Sign Out</button>
+  </div>
+</div>
