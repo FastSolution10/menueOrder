@@ -68,6 +68,41 @@ public static class TableAccountCalculator
     public static bool IsBillable(OrderItemStatus status) =>
         status is OrderItemStatus.Approved or OrderItemStatus.Preparing or OrderItemStatus.Ready or OrderItemStatus.Served;
 
+    /// <summary>Rebuilds the display DTO from a frozen Check + its breakdowns — numbers come from the Check,
+    /// the item listing is re-derived live from OrderItems (harmless: they don't change after generation in the normal flow).</summary>
+    public static TableAccountDto FromCheck(TableSession tableSession, Check check, IReadOnlyCollection<OrderItem> billableItems)
+    {
+        var itemsByCustomer = billableItems.ToLookup(i => i.Order.CustomerSessionId);
+        return new TableAccountDto
+        {
+            TableSessionId = tableSession.Id,
+            TableId = tableSession.TableId,
+            TableNumber = tableSession.Table.TableNumber,
+            GuestCount = tableSession.CustomerSessions.Count,
+            StartedAt = tableSession.StartedAt,
+            Customers = check.CustomerBreakdowns.Select(b => new TableAccountCustomerDto
+            {
+                CustomerSessionId = b.CustomerSessionId,
+                CustomerSessionLabel = b.CustomerSessionLabel,
+                Items = itemsByCustomer[b.CustomerSessionId].Select(OrderResultMapper.ToOrderItemDto).ToList(),
+                Subtotal = b.Subtotal,
+                DiscountShare = b.DiscountShare,
+                TaxShare = b.TaxShare,
+                ServiceChargeShare = b.ServiceChargeShare,
+                Total = b.Total,
+            }).ToList(),
+            Subtotal = check.Subtotal,
+            DiscountAmount = check.DiscountAmount,
+            DiscountLabel = check.DiscountLabel,
+            TaxAmount = check.TaxAmount,
+            ServiceChargeAmount = check.ServiceChargeAmount,
+            GrandTotal = check.GrandTotal,
+            IsGenerated = true,
+            CheckId = check.Id,
+            GeneratedAt = check.GeneratedAt,
+        };
+    }
+
     private static decimal LineTotal(OrderItem item) =>
         (item.UnitPriceSnapshot + item.Modifiers.Sum(m => m.PriceAdjustmentSnapshot)) * item.Quantity;
 }

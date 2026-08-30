@@ -67,6 +67,7 @@
             <strong>Table {{ detail()!.tableNumber }}</strong>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn btn-secondary btn-sm" (click)="openAccount(detail()!.id)">Table Account</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openPayments(detail()!.id)">Payments</button>
               <button type="button" class="btn btn-ghost btn-sm" (click)="closeDetail()">✕</button>
             </div>
           </div>
@@ -156,5 +157,13 @@
 
   @if (accountFor(); as sessionId) {
     <app-table-account-dialog [tableSessionId]="sessionId" (closed)="closeAccount()" (generated)="onCheckGenerated()" />
+  }
+
+  @if (paymentsFor(); as sessionId) {
+    <app-payment-collection-dialog
+      [tableSessionId]="sessionId"
+      [customerSessions]="detail()?.customerSessions ?? []"
+      (closed)="closePayments()"
+      (tableClosed)="onTableClosed()" />
   }
 </div>

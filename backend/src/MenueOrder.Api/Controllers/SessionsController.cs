@@ -2,6 +2,8 @@ using MediatR;
 using MenueOrder.Api.Contracts;
 using MenueOrder.Application.Features.Orders.DTOs;
 using MenueOrder.Application.Features.Orders.Queries.GetMyOrders;
+using MenueOrder.Application.Features.Payments.DTOs;
+using MenueOrder.Application.Features.Payments.Commands.RequestCustomerPayment;
 using MenueOrder.Application.Features.TableAccounts.DTOs;
 using MenueOrder.Application.Features.TableAccounts.Queries.GetMyCheck;
 using MenueOrder.Application.Features.Sessions.DTOs;
@@ -65,6 +67,17 @@ public class SessionsController : ControllerBase
     public async Task<ActionResult<MyCheckDto>> GetMyCheck(string token, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new GetMyCheckQuery(token), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Customer's "I've Paid" — flags their sub-bill amount for staff manual confirmation.</summary>
+    [HttpPost("customer-sessions/{token}/pay")]
+    [ProducesResponseType(typeof(PaymentDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<PaymentDto>> RequestPayment(string token, [FromBody] RequestCustomerPaymentRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new RequestCustomerPaymentCommand(token, request.Method), cancellationToken);
         return Ok(result);
     }
 }

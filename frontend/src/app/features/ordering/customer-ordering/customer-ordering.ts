@@ -2,7 +2,9 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { BranchMenu, BranchMenuItem, CartLine, Order } from '../../../core/models/order.model';
 import { MyCheck } from '../../../core/models/table-account.model';
+import { Payment, PaymentMethod } from '../../../core/models/payment.model';
 import { OrderApiService } from '../../../core/services/order-api.service';
+import { PaymentApiService } from '../../../core/services/payment-api.service';
 import { TableAccountApiService } from '../../../core/services/table-account-api.service';
 import { ItemDetailDialog } from '../item-detail-dialog/item-detail-dialog';
 
@@ -17,6 +19,7 @@ type OrderingTab = 'menu' | 'cart' | 'orders' | 'check';
 export class CustomerOrdering {
   private readonly orderApi = inject(OrderApiService);
   private readonly tableAccountApi = inject(TableAccountApiService);
+  private readonly paymentApi = inject(PaymentApiService);
 
   readonly branchId = input.required<string>();
   readonly customerSessionToken = input.required<string>();
@@ -34,6 +37,10 @@ export class CustomerOrdering {
   readonly myCheck = signal<MyCheck | null>(null);
   readonly loadingCheck = signal(false);
   readonly checkError = signal<string | null>(null);
+  readonly payMethod = signal<PaymentMethod>('Cash');
+  readonly paying = signal(false);
+  readonly myPayment = signal<Payment | null>(null);
+  readonly payMethods: PaymentMethod[] = ['Cash', 'InstaPay', 'Wallet', 'Card', 'Other'];
 
   readonly cartCount = computed(() => this.cart().reduce((sum, line) => sum + line.quantity, 0));
   readonly cartTotal = computed(() => this.cart().reduce((sum, line) => sum + this.lineTotal(line), 0));
@@ -151,6 +158,17 @@ export class CustomerOrdering {
         this.submitting.set(false);
         this.submitError.set(err.error?.title ?? 'Could not submit your order. Please try again.');
       },
+    });
+  }
+
+  markPaid(): void {
+    this.paying.set(true);
+    this.paymentApi.requestCustomerPayment(this.customerSessionToken(), this.payMethod()).subscribe({
+      next: (payment) => {
+        this.paying.set(false);
+        this.myPayment.set(payment);
+      },
+      error: () => this.paying.set(false),
     });
   }
 }

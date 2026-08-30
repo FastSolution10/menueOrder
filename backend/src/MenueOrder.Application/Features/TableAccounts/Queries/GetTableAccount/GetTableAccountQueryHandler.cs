@@ -47,35 +47,7 @@ public class GetTableAccountQueryHandler : IRequestHandler<GetTableAccountQuery,
 
         if (existingCheck is not null)
         {
-            var itemsByCustomer = billableItems.ToLookup(i => i.Order.CustomerSessionId);
-            return new TableAccountDto
-            {
-                TableSessionId = tableSession.Id,
-                TableId = tableSession.TableId,
-                TableNumber = tableSession.Table.TableNumber,
-                GuestCount = tableSession.CustomerSessions.Count,
-                StartedAt = tableSession.StartedAt,
-                Customers = existingCheck.CustomerBreakdowns.Select(b => new TableAccountCustomerDto
-                {
-                    CustomerSessionId = b.CustomerSessionId,
-                    CustomerSessionLabel = b.CustomerSessionLabel,
-                    Items = itemsByCustomer[b.CustomerSessionId].Select(OrderResultMapper.ToOrderItemDto).ToList(),
-                    Subtotal = b.Subtotal,
-                    DiscountShare = b.DiscountShare,
-                    TaxShare = b.TaxShare,
-                    ServiceChargeShare = b.ServiceChargeShare,
-                    Total = b.Total,
-                }).ToList(),
-                Subtotal = existingCheck.Subtotal,
-                DiscountAmount = existingCheck.DiscountAmount,
-                DiscountLabel = existingCheck.DiscountLabel,
-                TaxAmount = existingCheck.TaxAmount,
-                ServiceChargeAmount = existingCheck.ServiceChargeAmount,
-                GrandTotal = existingCheck.GrandTotal,
-                IsGenerated = true,
-                CheckId = existingCheck.Id,
-                GeneratedAt = existingCheck.GeneratedAt,
-            };
+            return TableAccountCalculator.FromCheck(tableSession, existingCheck, billableItems);
         }
 
         var branch = await _context.Branches.AsNoTracking().FirstOrDefaultAsync(b => b.Id == tableSession.BranchId, cancellationToken)

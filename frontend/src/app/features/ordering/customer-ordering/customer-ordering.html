@@ -113,12 +113,34 @@
             <span>{{ check.myBreakdown.total | number: '1.2-2' }}</span>
           </div>
         </div>
-        <div class="card">
+        <div class="card" style="margin-bottom:12px;">
           <div class="order-item-row" style="font-size:16px; font-weight:700;">
             <span>Table Grand Total</span>
             <span>{{ check.tableGrandTotal | number: '1.2-2' }}</span>
           </div>
         </div>
+
+        @if (myPayment(); as payment) {
+          <div class="card">
+            <p class="hint">
+              {{ payment.isConfirmed ? 'Payment confirmed by staff.' : "Payment claim sent — waiting for staff to confirm it." }}
+            </p>
+          </div>
+        } @else {
+          <div class="card">
+            <div class="field">
+              <label for="payMethod">Pay with</label>
+              <select id="payMethod" class="input" [value]="payMethod()" (change)="payMethod.set($any($event.target).value)">
+                @for (m of payMethods; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" [disabled]="paying()" (click)="markPaid()">
+              {{ paying() ? 'Sending…' : "I've Paid" }}
+            </button>
+          </div>
+        }
       }
     }
   </div>

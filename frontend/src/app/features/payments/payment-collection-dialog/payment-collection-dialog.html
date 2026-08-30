@@ -1,0 +1,70 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="card">
+      <div class="page-header" style="margin-bottom:12px;">
+        <div>
+          <h1 style="font-size:20px;">Payment Collection</h1>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="close()">✕</button>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      @if (loading()) {
+        <p class="hint">Loading…</p>
+      } @else if (summary(); as s) {
+        <div class="totals-row"><span>Grand Total</span><span>{{ s.grandTotal }}</span></div>
+        <div class="totals-row"><span>Paid</span><span>{{ s.totalConfirmedPaid }}</span></div>
+        <div class="totals-row" style="font-weight:700; font-size:16px;"><span>Remaining</span><span>{{ s.remaining }}</span></div>
+
+        <div class="field" style="margin-top:12px;">
+          <label>Add Payment</label>
+          <div class="form-grid">
+            <input class="input" type="number" step="0.01" placeholder="Amount" [value]="amount()" (input)="amount.set(+$any($event.target).value)" />
+            <select class="input" [value]="method()" (change)="method.set($any($event.target).value)">
+              @for (m of methods; track m) {
+                <option [value]="m">{{ m }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-grid" style="margin-top:8px;">
+            <input class="input" placeholder="Reference (optional)" [value]="reference()" (input)="reference.set($any($event.target).value)" />
+            <select class="input" [value]="customerSessionId()" (change)="customerSessionId.set($any($event.target).value)">
+              <option value="">Whole table</option>
+              @for (cs of customerSessions(); track cs.id) {
+                <option [value]="cs.id">Session {{ cs.label }}</option>
+              }
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" [disabled]="adding()" (click)="addPayment()">
+            {{ adding() ? 'Adding…' : 'Add Payment' }}
+          </button>
+        </div>
+
+        @if (s.payments.length > 0) {
+          <div style="margin-top:12px;">
+            <strong style="font-size:14px;">Recorded Payments</strong>
+            @for (p of s.payments; track p.id) {
+              <div class="payment-row">
+                <span>{{ p.amount }} · {{ p.method }} @if (p.customerSessionLabel) { (Session {{ p.customerSessionLabel }}) }</span>
+                @if (p.isConfirmed) {
+                  <span class="badge badge-success">Confirmed</span>
+                } @else {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="confirmPayment(p.id)">Confirm</button>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" [disabled]="!s.canClose || closing()" (click)="closeTable()">
+            {{ closing() ? 'Closing…' : 'Confirm & Close Table' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

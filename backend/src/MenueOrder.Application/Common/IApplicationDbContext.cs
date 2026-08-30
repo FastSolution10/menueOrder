@@ -24,6 +24,8 @@ public interface IApplicationDbContext
     DbSet<Ticket> Tickets { get; }
     DbSet<Check> Checks { get; }
     DbSet<CheckCustomerBreakdown> CheckCustomerBreakdowns { get; }
+    DbSet<Payment> Payments { get; }
+    DbSet<Receipt> Receipts { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

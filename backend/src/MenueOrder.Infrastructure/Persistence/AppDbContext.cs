@@ -31,6 +31,8 @@ public class AppDbContext : DbContext, IApplicationDbContext
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<Check> Checks => Set<Check>();
     public DbSet<CheckCustomerBreakdown> CheckCustomerBreakdowns => Set<CheckCustomerBreakdown>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Receipt> Receipts => Set<Receipt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

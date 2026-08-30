@@ -6,13 +6,14 @@ import { SessionApiService } from '../../../core/services/session-api.service';
 import { TableApiService } from '../../../core/services/table-api.service';
 import { RestaurantTable } from '../../../core/models/table.model';
 import { ManualOrderDialog } from '../../ordering/manual-order-dialog/manual-order-dialog';
+import { PaymentCollectionDialog } from '../../payments/payment-collection-dialog/payment-collection-dialog';
 import { TableAccountDialog } from '../../table-account/table-account-dialog/table-account-dialog';
 
 const POLL_INTERVAL_MS = 15000;
 
 @Component({
   selector: 'app-table-session-monitor',
-  imports: [ManualOrderDialog, TableAccountDialog],
+  imports: [ManualOrderDialog, TableAccountDialog, PaymentCollectionDialog],
   templateUrl: './table-session-monitor.html',
   styleUrl: './table-session-monitor.scss',
 })
@@ -41,6 +42,7 @@ export class TableSessionMonitor implements OnDestroy {
   readonly cancellingItemId = signal<string | null>(null);
   readonly cancelReason = signal('');
   readonly accountFor = signal<string | null>(null);
+  readonly paymentsFor = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -226,6 +228,20 @@ export class TableSessionMonitor implements OnDestroy {
   }
 
   onCheckGenerated(): void {
+    this.load(this.branchId());
+  }
+
+  openPayments(sessionId: string): void {
+    this.paymentsFor.set(sessionId);
+  }
+
+  closePayments(): void {
+    this.paymentsFor.set(null);
+  }
+
+  onTableClosed(): void {
+    this.paymentsFor.set(null);
+    this.closeDetail();
     this.load(this.branchId());
   }
 }
