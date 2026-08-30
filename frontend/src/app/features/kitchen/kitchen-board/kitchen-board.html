@@ -1,0 +1,95 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Kitchen Board</h1>
+      <p>New tickets appear the moment a Captain approves an item.</p>
+    </div>
+  </div>
+
+  @if (stations().length === 0) {
+    <div class="card empty-state">
+      <h3>No stations assigned</h3>
+      <p>Ask an Admin to assign you to a station.</p>
+    </div>
+  } @else {
+    @if (stations().length > 1) {
+      <div class="tabs" style="margin-bottom: var(--space-standard);">
+        @for (station of stations(); track station.id) {
+          <button type="button" class="tab" [class.is-active]="selectedStationId() === station.id" (click)="selectStation(station.id)">
+            {{ station.name }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="skeleton" style="width:100%;height:120px;"></div>
+    } @else {
+      <div class="board-columns">
+        <div class="board-column">
+          <h3>New</h3>
+          @for (ticket of newTickets(); track ticket.id) {
+            <div class="card ticket-card">
+              <strong>Table {{ ticket.tableNumber }}</strong>
+              <span class="hint">{{ elapsed(ticket.createdAt) }}</span>
+              @for (item of ticket.items; track item.orderItemId) {
+                <div class="ticket-item">
+                  {{ item.quantity }}× {{ item.name }}
+                  @if (item.modifierNames.length > 0) {
+                    <div class="hint">{{ item.modifierNames.join(', ') }}</div>
+                  }
+                </div>
+              }
+              <button type="button" class="btn btn-primary btn-sm" [disabled]="actioningId() === ticket.id" (click)="startPreparing(ticket)">
+                Start Preparing
+              </button>
+            </div>
+          }
+          @if (newTickets().length === 0) {
+            <p class="hint">Nothing new.</p>
+          }
+        </div>
+
+        <div class="board-column">
+          <h3>Preparing</h3>
+          @for (ticket of preparingTickets(); track ticket.id) {
+            <div class="card ticket-card">
+              <strong>Table {{ ticket.tableNumber }}</strong>
+              <span class="hint">{{ elapsed(ticket.createdAt) }}</span>
+              @for (item of ticket.items; track item.orderItemId) {
+                <div class="ticket-item">
+                  {{ item.quantity }}× {{ item.name }}
+                  @if (item.modifierNames.length > 0) {
+                    <div class="hint">{{ item.modifierNames.join(', ') }}</div>
+                  }
+                </div>
+              }
+              <button type="button" class="btn btn-primary btn-sm" [disabled]="actioningId() === ticket.id" (click)="markReady(ticket)">
+                Mark Ready
+              </button>
+            </div>
+          }
+          @if (preparingTickets().length === 0) {
+            <p class="hint">Nothing preparing.</p>
+          }
+        </div>
+
+        <div class="board-column">
+          <h3>Ready</h3>
+          @for (ticket of readyTickets(); track ticket.id) {
+            <div class="card ticket-card">
+              <strong>Table {{ ticket.tableNumber }}</strong>
+              <span class="hint">Waiting for pickup</span>
+              @for (item of ticket.items; track item.orderItemId) {
+                <div class="ticket-item">{{ item.quantity }}× {{ item.name }}</div>
+              }
+            </div>
+          }
+          @if (readyTickets().length === 0) {
+            <p class="hint">Nothing ready.</p>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -8,5 +8,6 @@ public class CreateStationCommandValidator : AbstractValidator<CreateStationComm
     {
         RuleFor(x => x.BranchId).NotEmpty();
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.OutputMode).IsInEnum();
     }
 }

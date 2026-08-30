@@ -1,0 +1,32 @@
+.board-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-standard);
+
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.board-column {
+  h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-text-tertiary);
+    margin-bottom: 8px;
+  }
+}
+
+.ticket-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-tight);
+}
+
+.ticket-item {
+  font-size: 14px;
+  padding: 4px 0;
+  border-top: 1px solid var(--color-surface-secondary);
+}

@@ -36,6 +36,7 @@ public class ApproveOrderItemCommandHandler : IRequestHandler<ApproveOrderItemCo
         }
 
         OrderApprovalHelper.Approve(_context, item, _currentUser.UserId);
+        TicketBuilder.CreateTicketsForBatch(_context, [item], item.Order.BranchId, item.Order.TableSession.TableId);
         await _context.SaveChangesAsync(cancellationToken);
 
         // Re-load the Station nav for the response now that StationId has been set.

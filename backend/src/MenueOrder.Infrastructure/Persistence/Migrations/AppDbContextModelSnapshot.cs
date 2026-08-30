@@ -562,6 +562,9 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<Guid?>("TicketId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal>("UnitPriceSnapshot")
                         .HasColumnType("decimal(10,2)");
 
@@ -579,6 +582,8 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("OrderId");
 
                     b.HasIndex("StationId");
+
+                    b.HasIndex("TicketId");
 
                     b.ToTable("OrderItems");
                 });
@@ -827,6 +832,11 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("OutputMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -957,6 +967,60 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("TableId");
 
                     b.ToTable("TableSessions");
+                });
+
+            modelBuilder.Entity("MenueOrder.Domain.Entities.Ticket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ReadyAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("StationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("TableId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StationId");
+
+                    b.HasIndex("TableId");
+
+                    b.ToTable("Tickets");
                 });
 
             modelBuilder.Entity("StaffAssignmentStation", b =>
@@ -1108,11 +1172,18 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                         .HasForeignKey("StationId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("MenueOrder.Domain.Entities.Ticket", "Ticket")
+                        .WithMany("Items")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("MenuItem");
 
                     b.Navigation("Order");
 
                     b.Navigation("Station");
+
+                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("MenueOrder.Domain.Entities.OrderItemModifier", b =>
@@ -1201,6 +1272,25 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
                     b.Navigation("Table");
                 });
 
+            modelBuilder.Entity("MenueOrder.Domain.Entities.Ticket", b =>
+                {
+                    b.HasOne("MenueOrder.Domain.Entities.Station", "Station")
+                        .WithMany()
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MenueOrder.Domain.Entities.Table", "Table")
+                        .WithMany()
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Station");
+
+                    b.Navigation("Table");
+                });
+
             modelBuilder.Entity("StaffAssignmentStation", b =>
                 {
                     b.HasOne("MenueOrder.Domain.Entities.StaffAssignment", null)
@@ -1249,6 +1339,11 @@ namespace MenueOrder.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MenueOrder.Domain.Entities.TableSession", b =>
                 {
                     b.Navigation("CustomerSessions");
+                });
+
+            modelBuilder.Entity("MenueOrder.Domain.Entities.Ticket", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

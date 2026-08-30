@@ -1,0 +1,62 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h2 style="font-size:18px;">Stations</h2>
+      <p>Kitchen/Bar/Dessert prep stations, and how each one receives its tickets.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div style="display:flex; gap:8px;">
+      <input class="input" placeholder="New station name" [value]="addingName()" (input)="addingName.set($any($event.target).value)" (keyup.enter)="addStation()" />
+      <button type="button" class="btn btn-primary btn-sm" (click)="addStation()">+ Add</button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="skeleton" style="width:100%;height:40px;"></div>
+  } @else if (stations().length === 0) {
+    <div class="card empty-state">
+      <h3>No stations yet</h3>
+      <p>Add a station so menu items can route to it once approved.</p>
+    </div>
+  } @else {
+    <div class="card" style="padding:0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Output Mode</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (station of stations(); track station.id) {
+            <tr>
+              @if (editingId() === station.id) {
+                <td><input class="input" [value]="editingName()" (input)="editingName.set($any($event.target).value)" /></td>
+                <td>
+                  <select class="input" [value]="editingOutputMode()" (change)="editingOutputMode.set($any($event.target).value)">
+                    @for (mode of outputModes; track mode.value) {
+                      <option [value]="mode.value">{{ mode.label }}</option>
+                    }
+                  </select>
+                </td>
+                <td style="text-align:right; white-space:nowrap;">
+                  <button type="button" class="btn btn-primary btn-sm" (click)="saveEdit(station)">Save</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="cancelEdit()">Cancel</button>
+                </td>
+              } @else {
+                <td><strong>{{ station.name }}</strong></td>
+                <td><span class="badge badge-muted">{{ station.outputMode }}</span></td>
+                <td style="text-align:right;">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(station)">Edit</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

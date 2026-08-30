@@ -43,6 +43,7 @@ public class ApproveAllForTableCommandHandler : IRequestHandler<ApproveAllForTab
             OrderApprovalHelper.Approve(_context, item, _currentUser.UserId);
         }
 
+        TicketBuilder.CreateTicketsForBatch(_context, items, table.BranchId, table.Id);
         await _context.SaveChangesAsync(cancellationToken);
 
         var stationIds = items.Where(i => i.StationId.HasValue).Select(i => i.StationId!.Value).Distinct().ToList();

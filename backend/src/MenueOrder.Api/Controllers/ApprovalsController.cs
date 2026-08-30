@@ -6,6 +6,7 @@ using MenueOrder.Application.Features.Approvals.Commands.ApproveOrderItem;
 using MenueOrder.Application.Features.Approvals.Commands.RejectOrderItem;
 using MenueOrder.Application.Features.Approvals.Queries.GetApprovalQueue;
 using MenueOrder.Application.Features.Orders.DTOs;
+using MenueOrder.Application.Features.Orders.Commands.MarkOrderItemServed;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -65,6 +66,18 @@ public class ApprovalsController : ControllerBase
     public async Task<ActionResult<List<OrderItemDto>>> ApproveAll(Guid tableId, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new ApproveAllForTableCommand(tableId), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Captain marks a Ready item Served once it's physically delivered to the table.</summary>
+    [HttpPost("api/v1/order-items/{orderItemId:guid}/serve")]
+    [ProducesResponseType(typeof(OrderItemDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<OrderItemDto>> MarkServed(Guid orderItemId, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new MarkOrderItemServedCommand(orderItemId), cancellationToken);
         return Ok(result);
     }
 }

@@ -8,8 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MenueOrder.Api.Controllers;
 
-// TODO(Feature 08): grow into full station management (OutputMode, printer config).
-/// <summary>Minimal station list used by the Kitchen role's station picker in the Add/Edit User dialog.</summary>
+/// <summary>Branch-scoped station list/create — also used by the Kitchen role's station picker in the Add/Edit User dialog.</summary>
 [ApiController]
 [Route("api/v1/branches/{branchId:guid}/stations")]
 [Authorize(Policy = "OwnerOrAdmin")]
@@ -38,7 +37,7 @@ public class StationsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StationDto>> Create(Guid branchId, [FromBody] CreateStationRequest request, CancellationToken cancellationToken)
     {
-        var result = await _sender.Send(new CreateStationCommand(branchId, request.Name), cancellationToken);
+        var result = await _sender.Send(new CreateStationCommand(branchId, request.Name, request.OutputMode), cancellationToken);
         return CreatedAtAction(nameof(GetByBranch), new { branchId }, result);
     }
 }

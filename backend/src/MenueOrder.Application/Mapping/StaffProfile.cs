@@ -8,7 +8,8 @@ public class StaffProfile : Profile
 {
     public StaffProfile()
     {
-        CreateMap<Station, StationDto>();
+        CreateMap<Station, StationDto>()
+            .ForMember(dest => dest.OutputMode, opt => opt.MapFrom(src => src.OutputMode.ToString()));
 
         CreateMap<StaffAssignment, StaffAssignmentDto>()
             .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role.ToString()))

@@ -1,10 +1,12 @@
 export type Role = 'Owner' | 'Admin' | 'Captain' | 'Kitchen';
 export type StaffStatus = 'Active' | 'Suspended';
+export type StationOutputMode = 'Kds' | 'Printer' | 'Both';
 
 export interface Station {
   id: string;
   branchId: string;
   name: string;
+  outputMode: StationOutputMode;
 }
 
 export interface StaffAssignment {

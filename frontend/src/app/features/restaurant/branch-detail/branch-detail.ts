@@ -6,13 +6,14 @@ import { ApprovalQueue } from '../../approvals/approval-queue/approval-queue';
 import { MenuManagement } from '../../menu/menu-management/menu-management';
 import { TableSessionMonitor } from '../../sessions/table-session-monitor/table-session-monitor';
 import { StaffList } from '../../staff/staff-list/staff-list';
+import { StationManagement } from '../../stations/station-management/station-management';
 import { TableList } from '../../tables/table-list/table-list';
 
 type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'approvals' | 'stations' | 'users' | 'coupons';
 
 @Component({
   selector: 'app-branch-detail',
-  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor, ApprovalQueue],
+  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor, ApprovalQueue, StationManagement],
   templateUrl: './branch-detail.html',
   styleUrl: './branch-detail.scss',
 })

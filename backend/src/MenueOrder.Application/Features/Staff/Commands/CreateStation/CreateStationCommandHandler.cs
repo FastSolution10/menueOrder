@@ -39,7 +39,7 @@ public class CreateStationCommandHandler : IRequestHandler<CreateStationCommand,
             throw new ForbiddenException("You can only manage stations for branches you manage.");
         }
 
-        var station = new Station { BranchId = branch.Id, Name = request.Name };
+        var station = new Station { BranchId = branch.Id, Name = request.Name, OutputMode = request.OutputMode };
         await _stationRepository.AddAsync(station, cancellationToken);
         await _stationRepository.SaveChangesAsync(cancellationToken);
 

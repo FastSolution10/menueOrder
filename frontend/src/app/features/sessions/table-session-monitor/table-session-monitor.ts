@@ -1,5 +1,7 @@
 import { Component, OnDestroy, effect, inject, input, signal } from '@angular/core';
 import { TableSessionDetail, TableSessionSummary } from '../../../core/models/table-session.model';
+import { OrderItem } from '../../../core/models/order.model';
+import { ApprovalApiService } from '../../../core/services/approval-api.service';
 import { SessionApiService } from '../../../core/services/session-api.service';
 import { TableApiService } from '../../../core/services/table-api.service';
 import { RestaurantTable } from '../../../core/models/table.model';
@@ -16,6 +18,7 @@ const POLL_INTERVAL_MS = 15000;
 export class TableSessionMonitor implements OnDestroy {
   private readonly sessionApi = inject(SessionApiService);
   private readonly tableApi = inject(TableApiService);
+  private readonly approvalApi = inject(ApprovalApiService);
   private pollHandle: ReturnType<typeof setInterval> | null = null;
 
   readonly branchId = input.required<string>();
@@ -32,6 +35,7 @@ export class TableSessionMonitor implements OnDestroy {
   readonly manualResultLabel = signal<string | null>(null);
 
   readonly manualOrderFor = signal<{ id: string; label: string } | null>(null);
+  readonly servingId = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -130,5 +134,19 @@ export class TableSessionMonitor implements OnDestroy {
     if (selected) {
       this.loadDetail(selected);
     }
+  }
+
+  markServed(item: OrderItem): void {
+    this.servingId.set(item.id);
+    this.approvalApi.markServed(item.id).subscribe({
+      next: () => {
+        this.servingId.set(null);
+        const selected = this.selectedSessionId();
+        if (selected) {
+          this.loadDetail(selected);
+        }
+      },
+      error: () => this.servingId.set(null),
+    });
   }
 }

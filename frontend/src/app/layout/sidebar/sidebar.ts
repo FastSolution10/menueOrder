@@ -11,6 +11,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class Sidebar {
   readonly navItems = [
     { label: 'Restaurants', icon: 'lucide:building-2', link: '/restaurants' },
+    { label: 'Kitchen Board', icon: 'lucide:chef-hat', link: '/kitchen' },
     { label: 'Staff Login', icon: 'lucide:log-in', link: '/staff/login' },
   ];
 }

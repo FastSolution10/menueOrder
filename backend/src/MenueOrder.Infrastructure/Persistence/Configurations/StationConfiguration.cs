@@ -14,6 +14,11 @@ public class StationConfiguration : IEntityTypeConfiguration<Station>
             .IsRequired()
             .HasMaxLength(100);
 
+        builder.Property(s => s.OutputMode)
+            .IsRequired()
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
         builder.Property(s => s.CreatedBy)
             .HasMaxLength(256);
 

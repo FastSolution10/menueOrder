@@ -26,4 +26,8 @@ export class ApprovalApiService {
   approveAllForTable(tableId: string): Observable<OrderItem[]> {
     return this.http.post<OrderItem[]>(`${this.base}/tables/${tableId}/approve-all`, {});
   }
+
+  markServed(orderItemId: string): Observable<OrderItem> {
+    return this.http.post<OrderItem>(`${this.base}/order-items/${orderItemId}/serve`, {});
+  }
 }

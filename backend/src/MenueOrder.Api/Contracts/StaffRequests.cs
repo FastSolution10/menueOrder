@@ -24,4 +24,7 @@ public record CreateOwnerRequest(string Name, string Email, string Password);
 public record LoginRequest(string EmailOrPhone, string Password);
 
 /// <summary>Payload for creating a station under a branch.</summary>
-public record CreateStationRequest(string Name);
+public record CreateStationRequest(string Name, StationOutputMode OutputMode);
+
+/// <summary>Payload for renaming a station or changing its output mode.</summary>
+public record UpdateStationRequest(string Name, StationOutputMode OutputMode);

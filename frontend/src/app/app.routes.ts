@@ -53,6 +53,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/tables/qr-print-view/qr-print-view').then((m) => m.QrPrintView),
   },
+  {
+    path: 'kitchen',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/kitchen/kitchen-board/kitchen-board').then((m) => m.KitchenBoard),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'restaurants' },
   { path: '**', redirectTo: 'restaurants' },
 ];

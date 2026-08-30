@@ -38,8 +38,14 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
             .HasForeignKey(i => i.StationId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(i => i.Ticket)
+            .WithMany(t => t.Items)
+            .HasForeignKey(i => i.TicketId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(i => i.OrderId);
         builder.HasIndex(i => i.MenuItemId);
         builder.HasIndex(i => i.StationId);
+        builder.HasIndex(i => i.TicketId);
     }
 }
