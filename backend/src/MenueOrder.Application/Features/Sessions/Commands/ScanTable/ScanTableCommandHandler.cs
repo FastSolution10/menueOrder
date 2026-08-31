@@ -81,6 +81,7 @@ public class ScanTableCommandHandler : IRequestHandler<ScanTableCommand, ScanRes
             Label = CustomerSessionLabeler.Next(tableSession.CustomerSessions.Count),
             SessionToken = OpaqueTokenGenerator.Generate(),
         };
+        _context.CustomerSessions.Add(customerSession);
         tableSession.CustomerSessions.Add(customerSession);
         tableSession.LastActivityAt = now;
 

@@ -7,6 +7,7 @@ using MenueOrder.Api.Services;
 using MenueOrder.Application;
 using MenueOrder.Application.Common;
 using MenueOrder.Infrastructure;
+using MenueOrder.Infrastructure.Persistence;
 using MenueOrder.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -81,6 +82,7 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+    await DevDataSeeder.SeedAsync(app.Services);
 }
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
