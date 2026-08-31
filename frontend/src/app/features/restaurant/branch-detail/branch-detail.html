@@ -171,6 +171,12 @@
     } @else {
       <div class="placeholder-panel">Save this branch first, then you can review its audit log.</div>
     }
+  } @else if (activeTab() === 'history') {
+    @if (branchId(); as bid) {
+      <app-table-history [branchId]="bid" />
+    } @else {
+      <div class="placeholder-panel">Save this branch first, then you can review table history.</div>
+    }
   } @else {
     <div class="placeholder-panel">
       This is where {{ activeTab() }} for this branch will live — coming in a later feature.

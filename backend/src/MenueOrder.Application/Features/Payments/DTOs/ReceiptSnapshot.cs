@@ -1,7 +1,6 @@
-using MenueOrder.Application.Features.Payments.DTOs;
 using MenueOrder.Application.Features.TableAccounts.DTOs;
 
-namespace MenueOrder.Application.Features.Payments.Commands.CloseTableSession;
+namespace MenueOrder.Application.Features.Payments.DTOs;
 
 /// <summary>What gets serialized into Receipt.SnapshotJson — the frozen historical record.</summary>
 public class ReceiptSnapshot

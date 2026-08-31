@@ -9,12 +9,13 @@ import { StaffList } from '../../staff/staff-list/staff-list';
 import { StationManagement } from '../../stations/station-management/station-management';
 import { TableList } from '../../tables/table-list/table-list';
 import { AuditLogViewer } from '../../audit-log/audit-log-viewer/audit-log-viewer';
+import { TableHistory } from '../../receipts/table-history/table-history';
 
-type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'approvals' | 'stations' | 'users' | 'coupons' | 'audit';
+type BranchTab = 'settings' | 'tables' | 'menu' | 'sessions' | 'approvals' | 'stations' | 'users' | 'coupons' | 'audit' | 'history';
 
 @Component({
   selector: 'app-branch-detail',
-  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor, ApprovalQueue, StationManagement, AuditLogViewer],
+  imports: [ReactiveFormsModule, StaffList, TableList, MenuManagement, TableSessionMonitor, ApprovalQueue, StationManagement, AuditLogViewer, TableHistory],
   templateUrl: './branch-detail.html',
   styleUrl: './branch-detail.scss',
 })
@@ -45,6 +46,7 @@ export class BranchDetail {
     { id: 'users', label: 'Users' },
     { id: 'coupons', label: 'Coupons & Discounts' },
     { id: 'audit', label: 'Audit Log' },
+    { id: 'history', label: 'Table History' },
   ];
 
   readonly hoursForm = this.fb.array(
