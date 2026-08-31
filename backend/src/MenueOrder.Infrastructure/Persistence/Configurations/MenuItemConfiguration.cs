@@ -17,8 +17,10 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
         builder.Property(i => i.Description)
             .HasMaxLength(2000);
 
+        // Stores a data: URL (no blob storage exists yet — see Item Editor's client-side FileReader),
+        // which can run to hundreds of KB as base64 text, so this deliberately has no length cap.
         builder.Property(i => i.PhotoUrl)
-            .HasMaxLength(1000);
+            .HasColumnType("nvarchar(max)");
 
         builder.Property(i => i.Price)
             .HasColumnType("decimal(10,2)");
