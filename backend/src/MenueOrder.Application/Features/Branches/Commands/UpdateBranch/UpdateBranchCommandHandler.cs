@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using MenueOrder.Application.Common;
 using MenueOrder.Application.Features.Branches.DTOs;
 using MenueOrder.Domain.Entities;
 using MenueOrder.Domain.Exceptions;
@@ -10,11 +11,13 @@ namespace MenueOrder.Application.Features.Branches.Commands.UpdateBranch;
 public class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand, BranchDto>
 {
     private readonly IRepository<Branch> _repository;
+    private readonly ICurrentUser _currentUser;
     private readonly IMapper _mapper;
 
-    public UpdateBranchCommandHandler(IRepository<Branch> repository, IMapper mapper)
+    public UpdateBranchCommandHandler(IRepository<Branch> repository, ICurrentUser currentUser, IMapper mapper)
     {
         _repository = repository;
+        _currentUser = currentUser;
         _mapper = mapper;
     }
 
@@ -22,6 +25,11 @@ public class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand, B
     {
         var branch = await _repository.GetByIdAsync(request.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(Branch), request.Id);
+
+        if (_currentUser.IsAuthenticated && _currentUser.RestaurantId != branch.RestaurantId)
+        {
+            throw new ForbiddenException("You cannot access a different restaurant.");
+        }
 
         branch.Name = request.Name;
         branch.Address = request.Address;

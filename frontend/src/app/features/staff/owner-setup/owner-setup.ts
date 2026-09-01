@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { StaffApiService } from '../../../core/services/staff-api.service';
@@ -8,6 +8,7 @@ import { StaffApiService } from '../../../core/services/staff-api.service';
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './owner-setup.html',
   styleUrl: './owner-setup.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class OwnerSetup {
   private readonly fb = inject(FormBuilder);
@@ -19,6 +20,7 @@ export class OwnerSetup {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly done = signal(false);
+  readonly showPassword = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],

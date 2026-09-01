@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using MenueOrder.Application.Common;
 using MenueOrder.Application.Features.Branches.DTOs;
+using MenueOrder.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace MenueOrder.Application.Features.Branches.Queries.GetBranchesByRestaurant;
@@ -9,16 +10,23 @@ namespace MenueOrder.Application.Features.Branches.Queries.GetBranchesByRestaura
 public class GetBranchesByRestaurantQueryHandler : IRequestHandler<GetBranchesByRestaurantQuery, PagedResult<BranchDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly ICurrentUser _currentUser;
     private readonly IMapper _mapper;
 
-    public GetBranchesByRestaurantQueryHandler(IApplicationDbContext context, IMapper mapper)
+    public GetBranchesByRestaurantQueryHandler(IApplicationDbContext context, ICurrentUser currentUser, IMapper mapper)
     {
         _context = context;
+        _currentUser = currentUser;
         _mapper = mapper;
     }
 
     public async Task<PagedResult<BranchDto>> Handle(GetBranchesByRestaurantQuery request, CancellationToken cancellationToken)
     {
+        if (_currentUser.IsAuthenticated && _currentUser.RestaurantId != request.RestaurantId)
+        {
+            throw new ForbiddenException("You cannot access a different restaurant.");
+        }
+
         var page = Math.Max(1, request.Page);
         var pageSize = Math.Clamp(request.PageSize, 1, 100);
 

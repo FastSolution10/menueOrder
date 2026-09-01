@@ -10,9 +10,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace MenueOrder.Api.Controllers;
 
 /// <summary>
-/// Manages individual branches. Restricted to the platform Super Admin.
+/// Manages individual branches. Reachable anonymously (self-service restaurant onboarding, before any staff
+/// account exists), but every handler scopes a logged-in Owner/Admin to their own restaurant only — see the
+/// ICurrentUser.RestaurantId checks in each Application-layer handler.
 /// </summary>
-// TODO(Feature 02): restrict to Super Admin once auth exists.
 [ApiController]
 [Route("api/v1/branches")]
 public class BranchesController : ControllerBase

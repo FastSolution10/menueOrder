@@ -23,6 +23,10 @@ Define who can log into the system, what each role can see/do, and how staff acc
 ### Staff Login screen
 - Email/phone + password (or OTP) fields, "Sign in" button. Entirely separate from the customer flow — customers never see this screen.
 
+### Sign Out
+- Available from the staff sidebar footer on every authenticated screen, showing the signed-in user's name and primary role next to a "Sign Out" control.
+- Clears the locally stored session (bearer token) and returns to the Staff Login screen. The JWT itself isn't server-invalidated (V1 has no session store) — an already-issued token stays valid until it expires, but every request still re-checks the user's `Active`/`Suspended` status server-side, so a suspended account is blocked immediately regardless of any token it's still holding.
+
 ## Behavior & Business Rules
 - Only **Owner** can create or edit **Admin** accounts (prevents privilege escalation from a delegated Admin).
 - **Admin** can create/edit **Captain** and **Kitchen** accounts, but only for branch(es) they themselves are assigned to.

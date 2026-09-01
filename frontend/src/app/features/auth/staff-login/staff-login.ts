@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/services/auth.service';
   imports: [ReactiveFormsModule],
   templateUrl: './staff-login.html',
   styleUrl: './staff-login.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class StaffLogin {
   private readonly fb = inject(FormBuilder);
@@ -16,6 +17,7 @@ export class StaffLogin {
 
   readonly submitting = signal(false);
   readonly error = signal<string | null>(null);
+  readonly showPassword = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     emailOrPhone: ['', Validators.required],

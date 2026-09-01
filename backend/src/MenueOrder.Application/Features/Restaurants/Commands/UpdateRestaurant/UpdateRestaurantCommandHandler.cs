@@ -13,12 +13,18 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
 {
     private readonly IRepository<Restaurant> _repository;
     private readonly IApplicationDbContext _context;
+    private readonly ICurrentUser _currentUser;
     private readonly IMapper _mapper;
 
-    public UpdateRestaurantCommandHandler(IRepository<Restaurant> repository, IApplicationDbContext context, IMapper mapper)
+    public UpdateRestaurantCommandHandler(
+        IRepository<Restaurant> repository,
+        IApplicationDbContext context,
+        ICurrentUser currentUser,
+        IMapper mapper)
     {
         _repository = repository;
         _context = context;
+        _currentUser = currentUser;
         _mapper = mapper;
     }
 
@@ -26,6 +32,11 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
     {
         var restaurant = await _repository.GetByIdAsync(request.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(Restaurant), request.Id);
+
+        if (_currentUser.IsAuthenticated && _currentUser.RestaurantId != restaurant.Id)
+        {
+            throw new ForbiddenException("You cannot access a different restaurant.");
+        }
 
         restaurant.Name = request.Name;
         restaurant.LegalName = request.LegalName;

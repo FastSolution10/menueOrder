@@ -11,10 +11,25 @@
 
   <nav class="sidebar__nav">
     @for (item of navItems; track item.link) {
-      <a class="sidebar__nav-item" [routerLink]="item.link" routerLinkActive="is-active">
-        <span class="icon"><iconify-icon [attr.icon]="item.icon"></iconify-icon></span>
-        <span>{{ item.label }}</span>
-      </a>
+      @if (item.link !== '/staff/login' || !isAuthenticated()) {
+        <a class="sidebar__nav-item" [routerLink]="item.link" routerLinkActive="is-active">
+          <span class="icon"><iconify-icon [attr.icon]="item.icon"></iconify-icon></span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
     }
   </nav>
+
+  @if (isAuthenticated()) {
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <span class="sidebar__user-name">{{ currentUser()?.name }}</span>
+        <span class="sidebar__user-role">{{ primaryRole() }}</span>
+      </div>
+      <button type="button" class="sidebar__signout" (click)="logout()">
+        <span class="icon"><iconify-icon icon="lucide:log-out"></iconify-icon></span>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  }
 </aside>
